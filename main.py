@@ -31,6 +31,9 @@ class MyPaintApp(App):
     def clear_canvas(self, obj):
         self.painter.canvas.clear()
 
+    def testfunc(self, obj):
+        pass
 
+    
 if __name__ == '__main__':
     MyPaintApp().run()
