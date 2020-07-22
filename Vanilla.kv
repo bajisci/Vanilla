@@ -9,11 +9,11 @@
         Button:
             id: EnterNewBut
             text: 'Enter New Recipe'
-            on_press: root.ids.AddNewRecipe.opacity = 1; root.ids.AddNewRecipe.disabled = False
+            on_press: root.HideorShow(root.ids.AddNewRecipe, True)
         Button:
             id: ViewRecBut
             text: 'View Recipes'
-            on_press: root.ids.AddNewRecipe.opacity = 0; root.ids.AddNewRecipe.disabled = True
+            on_press: root.HideorShow(root.ids.AddNewRecipe, False)
         Button:
         Button:
         

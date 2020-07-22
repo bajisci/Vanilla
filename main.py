@@ -11,10 +11,14 @@ from kivy.storage.jsonstore import JsonStore
 class RootWidget(BoxLayout):
     store = JsonStore('recipes.json')
 
-    
-
     def addRecipe(self, name, ingred, instruc):
         self.store.put(name, ingredients=ingred, instructions=instruc)
+    
+    def HideorShow(self, wid, Show=True):
+        if Show:
+            wid.opacity, wid.disabled = 1, False
+        else:
+            wid.opacity, wid.disabled = 0, True
 
 class VanillaApp(App):
     def build(self):
