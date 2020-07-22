@@ -7,14 +7,25 @@
         orientation: 'vertical'
 
         Button:
+            id: EnterNewBut
             text: 'Enter New Recipe'
-        
+            on_press: root.ids.AddNewRecipe.opacity = 1; root.ids.AddNewRecipe.disabled = False
         Button:
+            id: ViewRecBut
+            text: 'View Recipes'
+            on_press: root.ids.AddNewRecipe.opacity = 0; root.ids.AddNewRecipe.disabled = True
         Button:
         Button:
         
     GridLayout:
+        id: AddNewRecipe
+        height: '100'
         cols: 2
+        Label:
+            text: "Enter Name: "
+        TextInput:
+            multiline: False
+            id: name
         Label:
             text: "Enter Ingredients: "
         TextInput:
@@ -23,5 +34,9 @@
             text: "Enter Instructions: "
         TextInput:
             id: instruc
+        Button:
+            id: submitRecipe
+            text: "Submit"
+            on_press: root.addRecipe(name.text, ingred.text, instruc.text); name.text = ""; ingred.text = ""; instruc.text = ""
 
                 

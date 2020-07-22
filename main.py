@@ -9,13 +9,17 @@ from kivy.storage.jsonstore import JsonStore
 
 
 class RootWidget(BoxLayout):
-    pass
+    store = JsonStore('recipes.json')
 
+    
+
+    def addRecipe(self, name, ingred, instruc):
+        self.store.put(name, ingredients=ingred, instructions=instruc)
 
 class VanillaApp(App):
     def build(self):
         return RootWidget()
-    
+
 
 if __name__ == '__main__':
     VanillaApp().run()
