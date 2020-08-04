@@ -9,16 +9,28 @@
         Button:
             id: EnterNewBut
             text: 'Enter New Recipe'
-            on_press: root.HideorShow(root.ids.AddNewRecipe, True)
+            on_press: root.ids.sm.current = 'AddNew'
         Button:
             id: ViewRecBut
             text: 'View Recipes'
-            on_press: root.HideorShow(root.ids.AddNewRecipe, False)
+            on_press: root.ids.sm.current = 'ViewRec'
         Button:
         Button:
-        
+
+    ScreenManager:
+        id: sm
+
+        AddNewRecipe:
+            name: 'AddNew'
+            manager: 'sm'
+
+        ViewRecipes:
+            name: 'ViewRec'
+            manager: 'sm'
+
+<AddNewRecipe>:
+
     GridLayout:
-        id: AddNewRecipe
         cols: 2
         Label:
             text: "Enter Name: "
@@ -36,6 +48,16 @@
         Button:
             id: submitRecipe
             text: "Submit"
-            on_press: root.addRecipe(name.text, ingred.text, instruc.text); name.text = ""; ingred.text = ""; instruc.text = ""
+            on_press: 
+                root.addRecipe(name.text, ingred.text, instruc.text)
+                name.text = ""
+                ingred.text = ""
+                instruc.text = ""
+                app.root.ids.sm.current = 'ViewRec'
 
-                
+
+<ViewRecipes>:
+
+    GridLayout:
+        Label:
+            text: "its a recipe lol"
