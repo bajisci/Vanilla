@@ -3,9 +3,11 @@
 <RootWidget>:
 
     cols: 2
+    
     BoxLayout:
         orientation: 'vertical'
-
+        size_hint: (0.35, 0.4)
+        pos_hint: {'top': 1.0}
         Button:
             id: EnterNewBut
             text: 'Enter New Recipe'
@@ -15,6 +17,8 @@
             text: 'View Recipes'
             on_press: root.ids.sm.current = 'ViewRec'
         Button:
+            id: Import
+            text: 'Import Recipe'
         Button:
 
     ScreenManager:
