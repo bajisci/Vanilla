@@ -6,12 +6,13 @@
     
     BoxLayout:
         orientation: 'vertical'
-        size_hint: (0.35, 0.4)
+        size_hint: (0.3, 0.35)
         pos_hint: {'top': 1.0}
         Button:
             id: EnterNewBut
             text: 'Enter New Recipe'
-            on_press: root.ids.sm.current = 'AddNew'
+            on_press: 
+                root.ids.sm.current = 'AddNew'
         Button:
             id: ViewRecBut
             text: 'View Recipes'
@@ -34,29 +35,100 @@
 
 <AddNewRecipe>:
 
-    GridLayout:
-        cols: 2
-        Label:
-            text: "Enter Name: "
-        TextInput:
-            multiline: False
-            id: name
-        Label:
-            text: "Enter Ingredients: "
-        TextInput:
-            id: ingred
-        Label:
-            text: "Enter Instructions: "
-        TextInput:
-            id: instruc
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint: (.55, 0.15)
+            Label:
+                size_hint: (.3, 1.0)
+                text_size:self.size
+                halign: 'right'
+                valign:'middle'
+                padding_x: 20
+                text: "Name"      
+            TextInput:
+                multiline: False
+                id: name
+        BoxLayout:
+            size_hint: (1.0, 0.15)
+            Label:
+                size_hint: (.3, 1.0)
+                text_size:self.size
+                halign: 'right'
+                valign:'middle'
+                padding_x: 20
+                text: "Servings"
+            TextInput:
+                size_hint: (.5, 1.0)
+                multiline: False
+                id: servings
+            Label:
+                size_hint: (.3, 1.0)
+                text_size:self.size
+                halign: 'right'
+                valign:'middle'
+                padding_x: 20
+                text: "URL"
+            TextInput:
+                multiline: False
+                id: url
+        BoxLayout:
+            size_hint: (1.0, 0.15)
+            Label:
+                size_hint: (.3, 1.0)
+                text_size:self.size
+                halign: 'right'
+                valign:'middle'
+                padding_x: 20
+                text: "Prep Time"
+            TextInput:
+                size_hint: (.5, 1.0)
+                multiline: False
+                id: prep
+            Label:
+                size_hint: (.3, 1.0)
+                text_size:self.size
+                halign: 'right'
+                valign:'middle'
+                padding_x: 20
+                text: "Cook Time"
+            TextInput:
+                multiline: False
+                id: cook
+        BoxLayout:
+            Label:
+                size_hint: (.3, 1.0)
+                text_size:self.size
+                halign: 'right'
+                valign:'middle'
+                padding_x: 20
+                text: "Ingredients "
+            TextInput:
+                id: ingred
+        BoxLayout:
+            Label:
+                size_hint: (.3, 1.0)
+                text_size:self.size
+                halign: 'right'
+                valign:'middle'
+                padding_x: 20
+                text: "Directions "
+            TextInput:
+                id: instruc
         Button:
+            size_hint: (0.2, 0.2)
             id: submitRecipe
             text: "Submit"
+            pos_hint: {'right': 1.0}
             on_press: 
-                root.addRecipe(name.text, ingred.text, instruc.text)
+                root.addRecipe(name.text, servings.text, url.text, prep.text, cook.text, ingred.text, instruc.text)
                 name.text = ""
+                servings.text = ""
                 ingred.text = ""
                 instruc.text = ""
+                prep.text = ""
+                cook.text = ""
+                url.text = ""
                 app.root.ids.sm.current = 'ViewRec'
 
 

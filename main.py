@@ -8,16 +8,28 @@ from kivy.uix.label import Label
 from kivy.graphics import Color
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.screenmanager import ScreenManager, Screen
+from kivy.config import Config
 
 # AddNew = 'AddNew'
 # ViewRec = 'ViewRec'
+
+Config.set('graphics', 'height', '720')
+Config.set('graphics', 'width', '1280')
+Config.set('graphics', 'minimum_width', '1280')
+Config.set('graphics', 'minimum_height', '720')
 
 
 class AddNewRecipe(Screen):
     store = JsonStore('recipes.json')
 
-    def addRecipe(self, name, ingred, instruc):
-        self.store.put(name, ingredients=ingred, instructions=instruc)
+    def addRecipe(self, name, serving, site, prep, cook, ingred, instruc):
+        self.store.put(name,
+                       servings=serving,
+                       url=site,
+                       preptime=prep,
+                       cooktime=cook,
+                       ingredients=ingred,
+                       instructions=instruc)
 
 
 class ViewRecipes(Screen):
