@@ -11,12 +11,21 @@
         Button:
             id: EnterNewBut
             text: 'Enter New Recipe'
+            background_color: root.clickedButColor
             on_press: 
                 root.ids.sm.current = 'AddNew'
+                root.currentBut.background_color = root.defaultButColor
+                root.currentBut = EnterNewBut
+                root.currentBut.background_color = root.clickedButColor
         Button:
             id: ViewRecBut
             text: 'View Recipes'
-            on_press: root.ids.sm.current = 'ViewRec'
+            on_press:
+                root.ids.sm.get_screen('ViewRec').generateWidgets()
+                root.ids.sm.current = 'ViewRec'
+                root.currentBut.background_color = root.defaultButColor
+                root.currentBut = ViewRecBut
+                root.currentBut.background_color = root.clickedButColor
         Button:
             id: Import
             text: 'Import Recipe'
@@ -129,11 +138,8 @@
                 prep.text = ""
                 cook.text = ""
                 url.text = ""
+                app.root.ids.sm.get_screen('ViewRec').generateWidgets()
                 app.root.ids.sm.current = 'ViewRec'
 
-
-<ViewRecipes>:
-
-    GridLayout:
-        Label:
-            text: "its a recipe lol"
+<ViewRecipes>
+    id: View
