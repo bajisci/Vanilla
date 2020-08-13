@@ -56,33 +56,74 @@
     
     BoxLayout:
         orientation: 'vertical'
-        Button:
-            size_hint: (.3, .3)
-            text: 'Back'
-            on_press:
-                app.root.ids.sm.current = 'ViewRec'
+        BoxLayout:
+            size_hint: (1.0, .1)
+            Button:      
+                text: 'Back'
+                on_press:
+                    app.root.ids.sm.current = 'ViewRec'
+            BoxLayout:
+            BoxLayout:
+            BoxLayout:
+            Button:
+                text: 'Edit'
+                on_press:
+                    app.root.ids.sm.get_screen('AddNew').editRecipe(root)
+                    app.root.ids.sm.current = 'AddNew'
+
         Label:
+            size_hint: (1.0, .1)
+            font_size: 35
+            text_size: self.size
+            halign: 'left'
+            padding_x: 20
             id: labelName
         BoxLayout:
+            size_hint: (.5, .1)
+            Label:
+                text: 'Prep Time'
+                bold: True
             Label:
                 id: labelPrep
-                size_hint: (.2, 1.0)
+            Label:
+                bold: True
+                text: 'Cook Time'
             Label:
                 id: labelCook
-                size_hint: (.2, 1.0)
+            Label:
+                bold: True
+                text: 'Servings'
             Label:
                 id: labelServings
-                size_hint: (.2, 1.0)
         GridLayout:
             cols: 2
             Label:
+                size_hint: (.1, .1)
                 text: 'Ingredients'
+                bold: True
+                font_size: 20
+                text_size: self.size
+                halign: 'left'
+                valign:'top'
             Label:
+                size_hint: (.1, .1)
                 text: 'Instructions'
+                bold: True
+                font_size: 20
+                text_size: self.size
+                halign: 'left'
+                valign:'top'
             Label:
                 id: labelIngred
+                text_size: self.size
+                halign: 'left'
+                valign:'top'
             Label:
                 id: labelInstruc
+                text_size: self.size
+                halign: 'left'
+                valign:'top'
+                
 
     
 
@@ -175,14 +216,14 @@
             text: "Submit"
             pos_hint: {'right': 1.0}
             on_press:
-                app.root.gInfo['name'] = name.text
-                app.root.gInfo['servings'] = servings.text
-                app.root.gInfo['url'] = url.text
-                app.root.gInfo['preptime'] = prep.text
-                app.root.gInfo['cooktime'] = cook.text
-                app.root.gInfo['ingredients'] = ingred.text
-                app.root.gInfo['instructions'] = instruc.text
-                root.addRecipe(app.root.gInfo)
+                app.root.info['name'] = name.text
+                app.root.info['servings'] = servings.text
+                app.root.info['url'] = url.text
+                app.root.info['preptime'] = prep.text
+                app.root.info['cooktime'] = cook.text
+                app.root.info['ingredients'] = ingred.text
+                app.root.info['instructions'] = instruc.text
+                root.addRecipe(app.root.info)
                 name.text = ""
                 servings.text = ""
                 ingred.text = ""

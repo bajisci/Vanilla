@@ -31,17 +31,22 @@ class AddNewRecipe(Screen):
                 cooktime=info['cooktime'],
                 ingredients=info['ingredients'],
                 instructions=info['instructions'])
+    
+    def editRecipe(self, widg):
+        self.ids.name.text = widg.ids.labelName.text
+        self.ids.servings.text = widg.ids.labelServings.text
+        self.ids.prep.text = widg.ids.labelPrep.text
+        self.ids.cook.text = widg.ids.labelCook.text
+        self.ids.ingred.text = widg.ids.labelIngred.text
+        self.ids.instruc.text = widg.ids.labelInstruc.text
 
 
 class recipeButton(Button):
 
-    def __init__(self, tempinfo={}, **kwargs):
+    def __init__(self, info={}, **kwargs):
         super(recipeButton, self).__init__(**kwargs)
-        self.details = tempinfo
-        self.text = tempinfo['name']
-    
-    def passInfo(self, info):
-        
+        self.details = dict(info)
+        self.text = info['name']
 
 
 class ViewRecipes(Screen):
@@ -60,28 +65,28 @@ class ViewRecipes(Screen):
             info['ingredients'] = store.get(r)['ingredients']
             info['instructions'] = store.get(r)['instructions']
             new = recipeButton(info)
-            new.bind(on_press=partial(app.root.ids.sm.get_screen('ViewSpec').passInfo, new))
+            new.bind(on_press=app.root.ids.sm.get_screen('ViewSpec').receiveInfo)
             main.add_widget(new)
         self.add_widget(main)
 
 
 class ViewSpecific(Screen):
     
-    def passInfo(self, butt, *args):
+    def receiveInfo(self, butt):
         app = App.get_running_app()
         self.ids.labelName.text = butt.details['name']
         self.ids.labelServings.text = butt.details['servings']
         self.ids.labelPrep.text = butt.details['preptime']
-        self.ids.labelCook.text = info['cooktime']
-        self.ids.labelIngred.text = info['ingredients']
-        self.ids.labelInstruc.text = info['instructions']
+        self.ids.labelCook.text = butt.details['cooktime']
+        self.ids.labelIngred.text = butt.details['ingredients']
+        self.ids.labelInstruc.text = butt.details['instructions']
         app.root.ids.sm.current = 'ViewSpec'
 
 
 class RootWidget(BoxLayout):
     clickedButColor = (.3, 0, .8, 1)
     defaultButColor = (1, 1, 1, 1)
-    gInfo = {}
+    info = {}
 
     def __init__(self, **kwargs):
         super(RootWidget, self).__init__(**kwargs)
