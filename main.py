@@ -9,6 +9,7 @@ from kivy.graphics import Color
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
+from functools import partial
 
 # AddNew = 'AddNew'
 # ViewRec = 'ViewRec'
@@ -19,47 +20,68 @@ Config.set('graphics', 'minimum_width', '1280')
 Config.set('graphics', 'minimum_height', '720')
 
 
-class AddNewRecipe(Screen):  
+class AddNewRecipe(Screen):
 
-    def addRecipe(self, name, serving, site, prep, cook, ingred, instruc):
+    def addRecipe(self, info):
         store = JsonStore('recipes.json')
-        store.put(name,
-                servings=serving,
-                url=site,
-                preptime=prep,
-                cooktime=cook,
-                ingredients=ingred,
-                instructions=instruc)
+        store.put(info['name'],
+                servings=info['servings'],
+                url=info['url'],
+                preptime=info['preptime'],
+                cooktime=info['cooktime'],
+                ingredients=info['ingredients'],
+                instructions=info['instructions'])
 
 
 class recipeButton(Button):
-     
-     def __init__(self, name=None, serving=None, site=None, prep=None, cook=None, ingred=None, instruc=None, **kwargs):
+
+    def __init__(self, tempinfo={}, **kwargs):
         super(recipeButton, self).__init__(**kwargs)
-        self.name = name
-        self.serving = serving
-        self.site = site
-        self.prep = prep
-        self.cook = cook
-        self.ingred = ingred
-        self.instruc = instruc
-        self.text = name
+        self.details = tempinfo
+        self.text = tempinfo['name']
     
+    def passInfo(self, info):
+        
+
 
 class ViewRecipes(Screen):
-    
+
     def generateWidgets(self):
         store = JsonStore('recipes.json')
+        app = App.get_running_app()
+        info = {}
         main = BoxLayout(orientation='vertical', pos_hint={'top': 1})
         for r in store:
-            new = recipeButton(r, store.get(r)['servings'], store.get(r)['url'], store.get(r)['preptime'], store.get(r)['cooktime'], store.get(r)['ingredients'], store.get(r)['instructions'])
+            info['name'] = r
+            info['servings'] = store.get(r)['servings']
+            info['url'] = store.get(r)['url']
+            info['preptime'] = store.get(r)['preptime']
+            info['cooktime'] = store.get(r)['cooktime']
+            info['ingredients'] = store.get(r)['ingredients']
+            info['instructions'] = store.get(r)['instructions']
+            new = recipeButton(info)
+            new.bind(on_press=partial(app.root.ids.sm.get_screen('ViewSpec').passInfo, new))
             main.add_widget(new)
         self.add_widget(main)
+
+
+class ViewSpecific(Screen):
+    
+    def passInfo(self, butt, *args):
+        app = App.get_running_app()
+        self.ids.labelName.text = butt.details['name']
+        self.ids.labelServings.text = butt.details['servings']
+        self.ids.labelPrep.text = butt.details['preptime']
+        self.ids.labelCook.text = info['cooktime']
+        self.ids.labelIngred.text = info['ingredients']
+        self.ids.labelInstruc.text = info['instructions']
+        app.root.ids.sm.current = 'ViewSpec'
 
 
 class RootWidget(BoxLayout):
     clickedButColor = (.3, 0, .8, 1)
     defaultButColor = (1, 1, 1, 1)
+    gInfo = {}
 
     def __init__(self, **kwargs):
         super(RootWidget, self).__init__(**kwargs)

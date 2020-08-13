@@ -14,18 +14,13 @@
             background_color: root.clickedButColor
             on_press: 
                 root.ids.sm.current = 'AddNew'
-                root.currentBut.background_color = root.defaultButColor
-                root.currentBut = EnterNewBut
-                root.currentBut.background_color = root.clickedButColor
+                
         Button:
             id: ViewRecBut
             text: 'View Recipes'
             on_press:
-                root.ids.sm.get_screen('ViewRec').generateWidgets()
                 root.ids.sm.current = 'ViewRec'
-                root.currentBut.background_color = root.defaultButColor
-                root.currentBut = ViewRecBut
-                root.currentBut.background_color = root.clickedButColor
+                
         Button:
             id: Import
             text: 'Import Recipe'
@@ -37,10 +32,60 @@
         AddNewRecipe:
             name: 'AddNew'
             manager: 'sm'
+            on_pre_enter:
+                root.currentBut.background_color = root.defaultButColor
+                root.currentBut = EnterNewBut
+                root.currentBut.background_color = root.clickedButColor
 
         ViewRecipes:
             name: 'ViewRec'
             manager: 'sm'
+            on_pre_enter: 
+                root.ids.sm.get_screen('ViewRec').generateWidgets()
+                root.currentBut.background_color = root.defaultButColor
+                root.currentBut = ViewRecBut
+                root.currentBut.background_color = root.clickedButColor
+            on_leave:
+                self.clear_widgets()
+
+        ViewSpecific:
+            name: 'ViewSpec'
+            manager: 'sm'
+
+<ViewSpecific>:
+    
+    BoxLayout:
+        orientation: 'vertical'
+        Button:
+            size_hint: (.3, .3)
+            text: 'Back'
+            on_press:
+                app.root.ids.sm.current = 'ViewRec'
+        Label:
+            id: labelName
+        BoxLayout:
+            Label:
+                id: labelPrep
+                size_hint: (.2, 1.0)
+            Label:
+                id: labelCook
+                size_hint: (.2, 1.0)
+            Label:
+                id: labelServings
+                size_hint: (.2, 1.0)
+        GridLayout:
+            cols: 2
+            Label:
+                text: 'Ingredients'
+            Label:
+                text: 'Instructions'
+            Label:
+                id: labelIngred
+            Label:
+                id: labelInstruc
+
+    
+
 
 <AddNewRecipe>:
 
@@ -129,8 +174,15 @@
             id: submitRecipe
             text: "Submit"
             pos_hint: {'right': 1.0}
-            on_press: 
-                root.addRecipe(name.text, servings.text, url.text, prep.text, cook.text, ingred.text, instruc.text)
+            on_press:
+                app.root.gInfo['name'] = name.text
+                app.root.gInfo['servings'] = servings.text
+                app.root.gInfo['url'] = url.text
+                app.root.gInfo['preptime'] = prep.text
+                app.root.gInfo['cooktime'] = cook.text
+                app.root.gInfo['ingredients'] = ingred.text
+                app.root.gInfo['instructions'] = instruc.text
+                root.addRecipe(app.root.gInfo)
                 name.text = ""
                 servings.text = ""
                 ingred.text = ""
@@ -138,8 +190,4 @@
                 prep.text = ""
                 cook.text = ""
                 url.text = ""
-                app.root.ids.sm.get_screen('ViewRec').generateWidgets()
                 app.root.ids.sm.current = 'ViewRec'
-
-<ViewRecipes>
-    id: View
