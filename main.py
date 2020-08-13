@@ -4,11 +4,14 @@ from kivy.uix.button import Button
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.textinput import TextInput
 from kivy.uix.anchorlayout import AnchorLayout
+from kivy.uix.gridlayout import GridLayout
 from kivy.uix.label import Label
 from kivy.graphics import Color
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
+from kivy.uix.popup import Popup
+from kivy.properties import StringProperty
 from functools import partial
 
 # AddNew = 'AddNew'
@@ -31,7 +34,7 @@ class AddNewRecipe(Screen):
                 cooktime=info['cooktime'],
                 ingredients=info['ingredients'],
                 instructions=info['instructions'])
-    
+
     def editRecipe(self, widg):
         self.ids.name.text = widg.ids.labelName.text
         self.ids.servings.text = widg.ids.labelServings.text
@@ -71,7 +74,7 @@ class ViewRecipes(Screen):
 
 
 class ViewSpecific(Screen):
-    
+
     def receiveInfo(self, butt):
         app = App.get_running_app()
         self.ids.labelName.text = butt.details['name']
@@ -81,6 +84,36 @@ class ViewSpecific(Screen):
         self.ids.labelIngred.text = butt.details['ingredients']
         self.ids.labelInstruc.text = butt.details['instructions']
         app.root.ids.sm.current = 'ViewSpec'
+
+    def deleteRecipe(self, name):
+        store = JsonStore('recipes.json')
+
+        if store.exists(name):
+            store.delete(name)
+
+    def confirm(self):
+        content = ConfirmPopup(text='Are you sure you want to delete this recipe?')
+        popup = Popup(title='',
+                      separator_height=0,
+                      content=content,
+                      size_hint=(None, None),
+                      size=(400, 150),
+                      auto_dismiss=False)
+        content.ids.yes.bind(on_release=popup.dismiss)
+        content.ids.no.bind(on_release=popup.dismiss)
+        popup.bind(on_dismiss=partial(self.check, content))
+        popup.open()
+
+    def check(self, widg, *args):
+        app = App.get_running_app()
+        if widg.yes:
+            self.deleteRecipe(self.ids.labelName.text)
+            app.root.ids.sm.current = 'ViewRec'
+
+
+class ConfirmPopup(GridLayout):
+    text = StringProperty()
+    yes = False
 
 
 class RootWidget(BoxLayout):

@@ -63,7 +63,9 @@
                 on_press:
                     app.root.ids.sm.current = 'ViewRec'
             BoxLayout:
-            BoxLayout:
+            Button:
+                text: 'Delete'
+                on_press: root.confirm()       
             BoxLayout:
             Button:
                 text: 'Edit'
@@ -232,3 +234,20 @@
                 cook.text = ""
                 url.text = ""
                 app.root.ids.sm.current = 'ViewRec'
+
+<ConfirmPopup>:
+    cols:1
+	Label:
+		text: root.text
+	GridLayout:
+		cols: 2
+		size_hint_y: None
+		height: '44sp'
+		Button:
+            id: yes
+			text: 'Yes'
+            on_press: root.yes = True
+		Button:
+            id: no
+			text: 'No'
+            on_press: root.yes = False
