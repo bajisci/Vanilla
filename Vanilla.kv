@@ -22,8 +22,10 @@
                 root.ids.sm.current = 'ViewRec'
                 
         Button:
-            id: Import
+            id: ImportBut
             text: 'Import Recipe'
+            on_press:
+                root.ids.sm.current = 'import'
         Button:
 
     ScreenManager:
@@ -51,6 +53,16 @@
         ViewSpecific:
             name: 'ViewSpec'
             manager: 'sm'
+        
+        importRecipe:
+            name: 'import'
+            manager: 'sm'
+            on_pre_enter:
+                root.currentBut.background_color = root.defaultButColor
+                root.currentBut = ImportBut
+                root.currentBut.background_color = root.clickedButColor
+            on_leave:
+                self.ids.entered_url.text = ""
 
 <ViewSpecific>:
     
@@ -251,3 +263,22 @@
             id: no
 			text: 'No'
             on_press: root.yes = False
+
+<importRecipe>:
+    BoxLayout:
+        orientation: 'vertical'
+        pos_hint: {'top': 1.0}
+        size_hint: (.6, .4)
+        Label:
+            text: 'Enter the url of the recipe you want to import: '
+            size_hint: (1.0, .2)
+        TextInput:
+            id: entered_url
+            
+        Button:
+            text: 'Submit'
+            id: urlSubmit
+            size_hint: (.2, .2)
+            pos_hint: {'right': 1.0}
+            on_press:
+                root.parse(entered_url.text)

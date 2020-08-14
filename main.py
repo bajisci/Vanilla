@@ -13,6 +13,7 @@ from kivy.config import Config
 from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
 from functools import partial
+import scrape_schema_recipe
 
 # AddNew = 'AddNew'
 # ViewRec = 'ViewRec'
@@ -124,6 +125,28 @@ class RootWidget(BoxLayout):
     def __init__(self, **kwargs):
         super(RootWidget, self).__init__(**kwargs)
         self.currentBut = self.ids.EnterNewBut
+    
+
+class importRecipe(Screen):
+    def parse(self, url, *args):
+        recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=False)
+        if len(recipe_list):
+            info = {}
+            recipe = recipe_list[0]
+            info['name'] = str(recipe['name'])
+            info['servings'] = str(recipe['recipeYield'])
+            info['url'] = url
+            info['preptime'] = str(recipe['prepTime'])
+            info['cooktime'] = str(recipe['totalTime'])
+            info['ingredients'] = str(recipe['recipeIngredient'])
+            info['instructions'] = str(recipe['recipeInstructions'])
+            app = App.get_running_app()
+            app.root.ids.sm.get_screen('AddNew').addRecipe(info)
+            app.root.ids.sm.current = 'ViewRec'
+        else:
+            print('scrape failed')
+
+
 
 
 class VanillaApp(App):
