@@ -14,6 +14,7 @@ from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
 from functools import partial
 import scrape_schema_recipe
+from recipe_scrapers import scrape_me
 
 # AddNew = 'AddNew'
 # ViewRec = 'ViewRec'
@@ -29,12 +30,12 @@ class AddNewRecipe(Screen):
     def addRecipe(self, info):
         store = JsonStore('recipes.json')
         store.put(info['name'],
-                servings=info['servings'],
-                url=info['url'],
-                preptime=info['preptime'],
-                cooktime=info['cooktime'],
-                ingredients=info['ingredients'],
-                instructions=info['instructions'])
+                  servings=info['servings'],
+                  url=info['url'],
+                  preptime=info['preptime'],
+                  cooktime=info['cooktime'],
+                  ingredients=info['ingredients'],
+                  instructions=info['instructions'])
 
     def editRecipe(self, widg):
         self.ids.name.text = widg.ids.labelName.text
@@ -129,24 +130,35 @@ class RootWidget(BoxLayout):
 
 class importRecipe(Screen):
     def parse(self, url, *args):
-        recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=False)
-        if len(recipe_list):
-            info = {}
-            recipe = recipe_list[0]
-            info['name'] = str(recipe['name'])
-            info['servings'] = str(recipe['recipeYield'])
-            info['url'] = url
-            info['preptime'] = str(recipe['prepTime'])
-            info['cooktime'] = str(recipe['totalTime'])
-            info['ingredients'] = str(recipe['recipeIngredient'])
-            info['instructions'] = str(recipe['recipeInstructions'])
-            app = App.get_running_app()
-            app.root.ids.sm.get_screen('AddNew').addRecipe(info)
-            app.root.ids.sm.current = 'ViewRec'
-        else:
-            print('scrape failed')
+        recipe = scrape_me(url)
+        info = {}
+        info['name'] = recipe.title()
+        info['servings'] = recipe.yields()
+        info['url'] = url
+        info['preptime'] = '0'
+        info['cooktime'] = str(recipe.total_time())
+        info['ingredients'] = '\n'.join(recipe.ingredients())
+        info['instructions'] = recipe.instructions()
+        app = App.get_running_app()
+        app.root.ids.sm.get_screen('AddNew').addRecipe(info)
+        app.root.ids.sm.current = 'ViewRec'
 
-
+        # recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=False)
+        # if len(recipe_list):
+        #     info = {}
+        #     recipe = recipe_list[0]
+        #     info['name'] = str(recipe['name'])
+        #     info['servings'] = str(recipe['recipeYield'])
+        #     info['url'] = url
+        #     info['preptime'] = str(recipe['prepTime'])
+        #     info['cooktime'] = str(recipe['totalTime'])
+        #     info['ingredients'] = str(recipe['recipeIngredient'])
+        #     info['instructions'] = str(recipe['recipeInstructions'])
+            # app = App.get_running_app()
+            # app.root.ids.sm.get_screen('AddNew').addRecipe(info)
+            # app.root.ids.sm.current = 'ViewRec'
+        # else:
+        #     print('scrape failed')
 
 
 class VanillaApp(App):
