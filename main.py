@@ -17,14 +17,14 @@ from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
 
-# AddNew = 'AddNew'
-# ViewRec = 'ViewRec'
-
+Config.set('input', 'mouse', 'mouse,multitouch_on_demand')
 Config.set('graphics', 'height', '720')
 Config.set('graphics', 'width', '1280')
 Config.set('graphics', 'minimum_width', '1280')
 Config.set('graphics', 'minimum_height', '720')
+Config.write()
 
+from kivy.core.window import Window
 
 class AddNewRecipe(Screen):
 
@@ -79,6 +79,8 @@ class ViewRecipes(Screen):
         main.add_widget(layout)
         self.add_widget(main)
         main.height = main.parent.height
+
+
 
 class ScrollMain(ScrollView):
     pass

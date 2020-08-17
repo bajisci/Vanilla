@@ -30,7 +30,9 @@
         Button:
 
     ScreenManager:
-        id: sm  
+        id: sm 
+        size_hint_y: None
+        height: root.height
         AddNewRecipe:
             name: 'AddNew'
             manager: 'sm'
@@ -92,7 +94,7 @@
                 on_press:
                     app.root.ids.sm.get_screen('AddNew').editRecipe(root)
                     app.root.ids.sm.current = 'AddNew'
-
+        
         Label:
             size_hint: (1.0, .1)
             font_size: 35
@@ -264,7 +266,5 @@
     size_hint_y: None
 
 <ScrollMain>
-    size_hint: (1, None)
     bar_width: 8
-    height: self.parent.height
     do_scroll_x: False
