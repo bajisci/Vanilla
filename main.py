@@ -5,6 +5,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.textinput import TextInput
 from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.gridlayout import GridLayout
+from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 from kivy.graphics import Color
@@ -13,6 +14,7 @@ from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
 from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
+import urllib.request
 from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
@@ -25,9 +27,10 @@ Config.set('graphics', 'minimum_height', '720')
 Config.write()
 
 from kivy.core.window import Window
+#Window.clearcolor = (1, 1, 1, 1)
 
 class AddNewRecipe(Screen):
-
+    
     def addRecipe(self, info):
         store = JsonStore('recipes.json')
         store.put(info['name'],
@@ -153,10 +156,14 @@ class importRecipe(Screen):
         info['cooktime'] = str(recipe.total_time())
         info['ingredients'] = '\n'.join(recipe.ingredients())
         info['instructions'] = recipe.instructions()
+        path = 'pictures/' + recipe.title() + '.jpg'
+        opener = urllib.request.build_opener()
+        opener.addheaders = [('User-agent', 'Mozilla/5.0')]
+        urllib.request.install_opener(opener)
+        urllib.request.urlretrieve(recipe.image(), path)
         app = App.get_running_app()
         app.root.ids.sm.get_screen('AddNew').addRecipe(info)
         app.root.ids.sm.current = 'ViewRec'
-
         # recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=False)
         # if len(recipe_list):
         #     info = {}
@@ -173,6 +180,9 @@ class importRecipe(Screen):
             # app.root.ids.sm.current = 'ViewRec'
         # else:
         #     print('scrape failed')
+
+
+        
 
 
 class VanillaApp(App):

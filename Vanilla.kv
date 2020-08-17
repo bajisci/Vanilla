@@ -1,4 +1,5 @@
 #:kivy 1.11
+#:import NoTransition kivy.uix.screenmanager.NoTransition
 
 <RootWidget>:
 
@@ -33,6 +34,7 @@
         id: sm 
         size_hint_y: None
         height: root.height
+        transition: NoTransition()
         AddNewRecipe:
             name: 'AddNew'
             manager: 'sm'
@@ -94,14 +96,20 @@
                 on_press:
                     app.root.ids.sm.get_screen('AddNew').editRecipe(root)
                     app.root.ids.sm.current = 'AddNew'
-        
-        Label:
-            size_hint: (1.0, .1)
-            font_size: 35
-            text_size: self.size
-            halign: 'left'
-            padding_x: 20
-            id: labelName
+        BoxLayout:
+            size_hint: (1.0, .3)
+            Image:
+                source: 'pictures/' + labelName.text + '.jpg'
+                size_hint_y: None
+                size_hint_x: .3
+                height: 135
+                halign: 'left'
+            Label:   
+                font_size: 35
+                text_size: self.size
+                halign: 'left'
+                padding_x: 20
+                id: labelName
         BoxLayout:
             size_hint: (.5, .1)
             Label:
@@ -122,10 +130,12 @@
         GridLayout:
             cols: 2
             BoldedLabel:
+                size_hint_x: .7
                 text: 'Ingredients'
             BoldedLabel:
                 text: 'Instructions'
             Label:
+                size_hint_x: .7
                 id: labelIngred
                 text_size: self.size
                 halign: 'left'
@@ -268,3 +278,4 @@
 <ScrollMain>
     bar_width: 8
     do_scroll_x: False
+    scroll_type: ['bars']
