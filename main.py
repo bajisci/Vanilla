@@ -78,6 +78,7 @@ class ViewRecipes(Screen):
             layout.add_widget(new)
         main.add_widget(layout)
         self.add_widget(main)
+        main.height = main.parent.height
 
 class ScrollMain(ScrollView):
     pass
