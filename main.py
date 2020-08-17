@@ -6,6 +6,7 @@ from kivy.uix.textinput import TextInput
 from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.label import Label
+from kivy.uix.scrollview import ScrollView
 from kivy.graphics import Color
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.screenmanager import ScreenManager, Screen
@@ -51,6 +52,8 @@ class recipeButton(Button):
     def __init__(self, info={}, **kwargs):
         super(recipeButton, self).__init__(**kwargs)
         self.details = dict(info)
+        self.size_hint_y = None
+        self.height = 100
         self.text = info['name']
 
 
@@ -60,7 +63,8 @@ class ViewRecipes(Screen):
         store = JsonStore('recipes.json')
         app = App.get_running_app()
         info = {}
-        main = BoxLayout(orientation='vertical', pos_hint={'top': 1})
+        layout = ScrollGrid()
+        main = ScrollMain()
         for r in store:
             info['name'] = r
             info['servings'] = store.get(r)['servings']
@@ -71,8 +75,15 @@ class ViewRecipes(Screen):
             info['instructions'] = store.get(r)['instructions']
             new = recipeButton(info)
             new.bind(on_press=app.root.ids.sm.get_screen('ViewSpec').receiveInfo)
-            main.add_widget(new)
+            layout.add_widget(new)
+        main.add_widget(layout)
         self.add_widget(main)
+
+class ScrollMain(ScrollView):
+    pass
+
+class ScrollGrid(GridLayout):
+    pass
 
 
 class ViewSpecific(Screen):
@@ -164,6 +175,7 @@ class importRecipe(Screen):
 class VanillaApp(App):
 
     def build(self):
+        
         return RootWidget()
 
 
