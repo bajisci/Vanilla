@@ -1,27 +1,34 @@
 #:kivy 1.11
 #:import NoTransition kivy.uix.screenmanager.NoTransition
 
-<BoldedLabel@Label>:
+<GenLabel@Label>:
+    color: app.black
+
+<BoldedLabel@GenLabel>:
     size_hint: (.1, .1)
     bold: True
-    color: app.black
     font_size: 20
     text_size: self.size
     halign: 'left'
     valign:'top'
 
-<WhiteButt@Button>:
-
-<GrapTxtIn@TextInput>:
-    background_normal: 'graphics/txtinput.png'
-    cursor_color: (0, 0, 0, 1)
-
-<AddNewPageLabel@Label>
+<AddNewPageLabel@GenLabel>
     size_hint: (.3, 1.0)
     text_size:self.size
     halign: 'right'
     valign:'middle'
     padding_x: 20
+
+<WhiteButt@Button>:
+    background_color: app.buttYellow
+    color: app.black
+    background_normal: ''
+    background_down: ''
+
+<GrapTxtIn@TextInput>:
+    background_normal: 'graphics/txtinput.png'
+    cursor_color: (0, 0, 0, 1)
+
 
 <RootWidget>:
     canvas.before:
@@ -37,24 +44,25 @@
         size_hint: (0.3, 0.35)
         pos_hint: {'top': 1.0}
         padding: [2, 2, 2, 2]
-        Button:
+        WhiteButt:
             id: EnterNewBut
             text: 'Enter New Recipe'
-            background_color: root.clickedButColor
+            background_color: app.blue
             on_press: 
                 root.ids.sm.current = 'AddNew'
                 
-        Button:
+        WhiteButt:
             id: ViewRecBut
             text: 'View Recipes'
             on_press:
                 root.ids.sm.current = 'ViewRec'
                 
-        Button:
+        WhiteButt:
             id: ImportBut
             text: 'Import Recipe'
             on_press:
                 root.ids.sm.current = 'import'
+        
 
     ScreenManager:
         id: sm 
@@ -65,20 +73,20 @@
             name: 'AddNew'
             manager: 'sm'
             on_pre_enter:
-                root.currentBut.background_color = root.defaultButColor
+                root.currentBut.background_color = app.buttYellow
                 root.currentBut = EnterNewBut
-                root.currentBut.background_color = root.clickedButColor
+                root.currentBut.background_color = app.blue
 
         ViewRecipes:
             name: 'ViewRec'
             manager: 'sm'
             on_pre_enter: 
                 root.ids.sm.get_screen('ViewRec').generateWidgets()
-                root.currentBut.background_color = root.defaultButColor
+                root.currentBut.background_color = app.buttYellow
                 root.currentBut = ViewRecBut
-                root.currentBut.background_color = root.clickedButColor
+                root.currentBut.background_color = app.blue
             on_leave:
-                self.clear_widgets()
+                #self.clear_widgets()
 
         ViewSpecific:
             name: 'ViewSpec'
@@ -88,9 +96,9 @@
             name: 'import'
             manager: 'sm'
             on_pre_enter:
-                root.currentBut.background_color = root.defaultButColor
+                root.currentBut.background_color = app.buttYellow
                 root.currentBut = ImportBut
-                root.currentBut.background_color = root.clickedButColor
+                root.currentBut.background_color = app.blue
             on_leave:
                 self.ids.entered_url.text = ""
 
@@ -100,19 +108,19 @@
         orientation: 'vertical'
         BoxLayout:
             size_hint: (1.0, .1)
-            Button:      
+            WhiteButt:      
                 text: 'Back'
                 on_press:
                     app.root.ids.sm.current = 'ViewRec'
             BoxLayout:
-            Button:
+            WhiteButt:
                 text: 'Delete'
                 on_press: root.confirm()       
             BoxLayout:
-            Button:
+            WhiteButt:
                 text: 'Edit'
                 on_press:
-                    app.root.ids.sm.get_screen('AddNew').editRecipe(root)
+                    app.root.ids.sm.get_screen('AddNew').editRecipe(root.details)
                     app.root.ids.sm.current = 'AddNew'
         BoxLayout:
             size_hint: (1.0, .3)
@@ -122,7 +130,7 @@
                 size_hint_x: .3
                 height: 135
                 halign: 'left'
-            Label:   
+            GenLabel:   
                 font_size: 35
                 text_size: self.size
                 halign: 'left'
@@ -130,20 +138,20 @@
                 id: labelName
         BoxLayout:
             size_hint: (.5, .1)
-            Label:
+            GenLabel:
                 bold: True
                 text: 'Prep Time'
-            Label:
+            GenLabel:
                 id: labelPrep
-            Label:
+            GenLabel:
                 bold: True
                 text: 'Cook Time'
-            Label:
+            GenLabel:
                 id: labelCook
-            Label:
+            GenLabel:
                 bold: True
                 text: 'Servings'
-            Label:
+            GenLabel:
                 id: labelServings
         GridLayout:
             cols: 2
@@ -152,13 +160,13 @@
                 text: 'Ingredients'
             BoldedLabel:
                 text: 'Instructions'
-            Label:
+            GenLabel:
                 size_hint_x: .7
                 id: labelIngred
                 text_size: self.size
                 halign: 'left'
                 valign:'top'
-            Label:
+            GenLabel:
                 id: labelInstruc
                 text_size: self.size
                 halign: 'left'
@@ -211,20 +219,20 @@
                 text: "Directions"
             GrapTxtIn:
                 id: instruc
-        Button:
+        WhiteButt:
             size_hint: (0.2, 0.2)
             id: submitRecipe
             text: "Submit"
             pos_hint: {'right': 1.0}
             on_press:
-                app.root.info['name'] = name.text
-                app.root.info['servings'] = servings.text
-                app.root.info['url'] = url.text
-                app.root.info['preptime'] = prep.text
-                app.root.info['cooktime'] = cook.text
-                app.root.info['ingredients'] = ingred.text
-                app.root.info['instructions'] = instruc.text
-                root.addRecipe(app.root.info)
+                root.details['name'] = name.text
+                root.details['servings'] = servings.text
+                root.details['url'] = url.text
+                root.details['preptime'] = prep.text
+                root.details['cooktime'] = cook.text
+                root.details['ingredients'] = ingred.text
+                root.details['instructions'] = instruc.text
+                root.addRecipe(root.details)
                 name.text = ""
                 servings.text = ""
                 ingred.text = ""
@@ -242,11 +250,11 @@
 		cols: 2
 		size_hint_y: None
 		height: '44sp'
-		Button:
+		WhiteButt:
             id: yes
 			text: 'Yes'
             on_press: root.yes = True
-		Button:
+		WhiteButt:
             id: no
 			text: 'No'
             on_press: root.yes = False
@@ -256,13 +264,13 @@
         orientation: 'vertical'
         pos_hint: {'top': 1.0}
         size_hint: (.6, .4)
-        Label:
+        GenLabel:
             text: 'Enter the url of the recipe you want to import: '
             size_hint: (1.0, .2)
         GrapTxtIn:
             id: entered_url
             
-        Button:
+        WhiteButt:
             text: 'Submit'
             id: urlSubmit
             size_hint: (.2, .2)
@@ -279,12 +287,11 @@
             id: buttonImage
             size_hint: (.4, 1.0)
             pos_hint: {'top': 1.0}
-        Label:
+        GenLabel:
             text_size:self.size
             halign: 'left'
             valign: 'middle'
             id: buttonLabel
-
 
 <ScrollGrid>
     height: self.minimum_height

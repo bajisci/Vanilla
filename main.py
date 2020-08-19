@@ -29,11 +29,15 @@ Config.set('graphics', 'minimum_height', '720')
 Config.write()
 
 from kivy.core.window import Window
-#Window.clearcolor = get_color_from_hex('FCFCFC')
 #Window.bind(on_cursor_enter=lambda *__: Window.show())
 
+
 class AddNewRecipe(Screen):
-    
+
+    def __init__(self, **kwargs):
+        super(AddNewRecipe, self).__init__(**kwargs)
+        self.details = {}
+
     def addRecipe(self, info):
         store = JsonStore('recipes.json')
         store.put(info['name'],
@@ -44,27 +48,35 @@ class AddNewRecipe(Screen):
                   ingredients=info['ingredients'],
                   instructions=info['instructions'])
 
-    def editRecipe(self, widg):
-        self.ids.name.text = widg.ids.labelName.text
-        self.ids.servings.text = widg.ids.labelServings.text
-        self.ids.prep.text = widg.ids.labelPrep.text
-        self.ids.cook.text = widg.ids.labelCook.text
-        self.ids.ingred.text = widg.ids.labelIngred.text
-        self.ids.instruc.text = widg.ids.labelInstruc.text
+    def editRecipe(self, info):
+        self.ids.name.text = info['name']
+        self.ids.servings.text = info['servings']
+        self.ids.prep.text = info['preptime']
+        self.ids.cook.text = info['cooktime']
+        self.ids.ingred.text = info['ingredients']
+        self.ids.instruc.text = info['instructions']
+        self.ids.url.text = info['url']
 
 
 class recipeButton(Button):
 
     def __init__(self, info={}, **kwargs):
         super(recipeButton, self).__init__(**kwargs)
+        app = App.get_running_app()
         self.details = dict(info)
         self.size_hint_y = None
         self.height = 100
+        self.background_color = app.offwhite
+        self.background_normal = ''
+        self.background_down = ''
         self.ids.buttonLabel.text = self.details['name']
-        #self.text = info['name']
+
         imagePath = 'pictures/' + self.details['name'] + '.jpg'
+
         if os.path.exists(imagePath):
             self.ids.buttonImage.source = imagePath
+        else:
+            self.ids.buttonImage.source = app.noImage
 
 
 class ViewRecipes(Screen):
@@ -76,16 +88,17 @@ class ViewRecipes(Screen):
         layout = ScrollGrid()
         main = ScrollMain()
         for r in store:
-            info['name'] = r
-            info['servings'] = store.get(r)['servings']
-            info['url'] = store.get(r)['url']
-            info['preptime'] = store.get(r)['preptime']
-            info['cooktime'] = store.get(r)['cooktime']
-            info['ingredients'] = store.get(r)['ingredients']
-            info['instructions'] = store.get(r)['instructions']
-            new = recipeButton(info)
-            new.bind(on_press=app.root.ids.sm.get_screen('ViewSpec').receiveInfo)
-            layout.add_widget(new)
+            if r:
+                info['name'] = r
+                info['servings'] = store.get(r)['servings']
+                info['url'] = store.get(r)['url']
+                info['preptime'] = store.get(r)['preptime']
+                info['cooktime'] = store.get(r)['cooktime']
+                info['ingredients'] = store.get(r)['ingredients']
+                info['instructions'] = store.get(r)['instructions']
+                new = recipeButton(info)
+                new.bind(on_press=partial(app.root.ids.sm.get_screen('ViewSpec').receiveInfo, new.details))
+                layout.add_widget(new)
 
         main.add_widget(layout)
         self.add_widget(main)
@@ -102,19 +115,24 @@ class ScrollGrid(GridLayout):
 
 class ViewSpecific(Screen):
 
-    def receiveInfo(self, butt):
+    def __init__(self, **kwargs):
+        super(ViewSpecific, self).__init__(**kwargs)
+        self.details = {}
+
+    def receiveInfo(self, info, *args):
         app = App.get_running_app()
-        self.ids.labelName.text = butt.details['name']
-        self.ids.labelServings.text = butt.details['servings']
-        self.ids.labelPrep.text = butt.details['preptime']
-        self.ids.labelCook.text = butt.details['cooktime']
-        self.ids.labelIngred.text = butt.details['ingredients']
-        self.ids.labelInstruc.text = butt.details['instructions']
+        self.details = dict(info)
+        self.ids.labelName.text = info['name']
+        self.ids.labelServings.text = info['servings']
+        self.ids.labelPrep.text = info['preptime']
+        self.ids.labelCook.text = info['cooktime']
+        self.ids.labelIngred.text = info['ingredients']
+        self.ids.labelInstruc.text = info['instructions']
         imagePath = 'pictures/' + self.ids.labelName.text + '.jpg'
         if os.path.exists(imagePath):
             self.ids.recipeImage.source = imagePath
         else:
-            self.ids.recipeImage.source = ''
+            self.ids.recipeImage.source = app.noImage
         app.root.ids.sm.current = 'ViewSpec'
 
     def deleteRecipe(self, name):
@@ -149,8 +167,6 @@ class ConfirmPopup(GridLayout):
 
 
 class RootWidget(BoxLayout):
-    clickedButColor = (.3, 0, .8, 1)
-    defaultButColor = (1, 1, 1, 1)
     info = {}
 
     def __init__(self, **kwargs):
@@ -175,8 +191,8 @@ class importRecipe(Screen):
         urllib.request.install_opener(opener)
         urllib.request.urlretrieve(recipe.image(), path)
         app = App.get_running_app()
-        app.root.ids.sm.get_screen('AddNew').addRecipe(info)
-        app.root.ids.sm.current = 'ViewRec'
+        app.root.ids.sm.get_screen('AddNew').editRecipe(info)
+        app.root.ids.sm.current = 'AddNew'
         # recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=False)
         # if len(recipe_list):
         #     info = {}
@@ -198,6 +214,10 @@ class importRecipe(Screen):
 class VanillaApp(App):
     offwhite = get_color_from_hex('FCFCFC')
     black = get_color_from_hex('0A0A0A')
+    blue = get_color_from_hex('4281A4')
+    buttYellow = get_color_from_hex('FFF7D4')
+    noImage = 'graphics/no_image.png'
+
     def build(self):
         return RootWidget()
 
