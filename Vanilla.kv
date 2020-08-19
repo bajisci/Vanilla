@@ -1,5 +1,6 @@
 #:kivy 1.11
 #:import NoTransition kivy.uix.screenmanager.NoTransition
+#:import wb webbrowser
 
 <GenLabel@Label>:
     color: app.black
@@ -28,7 +29,6 @@
 <GrapTxtIn@TextInput>:
     background_normal: 'graphics/txtinput.png'
     cursor_color: (0, 0, 0, 1)
-
 
 <RootWidget>:
     canvas.before:
@@ -86,7 +86,7 @@
                 root.currentBut = ViewRecBut
                 root.currentBut.background_color = app.blue
             on_leave:
-                #self.clear_widgets()
+                self.clear_widgets()
 
         ViewSpecific:
             name: 'ViewSpec'
@@ -135,7 +135,10 @@
                 text_size: self.size
                 halign: 'left'
                 padding_x: 20
+                markup: True
                 id: labelName
+                on_ref_press: 
+                    wb.open(root.details['url'])
         BoxLayout:
             size_hint: (.5, .1)
             GenLabel:
@@ -265,7 +268,7 @@
         pos_hint: {'top': 1.0}
         size_hint: (.6, .4)
         GenLabel:
-            text: 'Enter the url of the recipe you want to import: '
+            text: 'Enter the URL of the recipe you want to import: '
             size_hint: (1.0, .2)
         GrapTxtIn:
             id: entered_url

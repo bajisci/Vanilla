@@ -16,6 +16,7 @@ from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
 from kivy.utils import get_color_from_hex
 import urllib.request
+from urllib.parse import urlparse
 from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
@@ -122,13 +123,18 @@ class ViewSpecific(Screen):
     def receiveInfo(self, info, *args):
         app = App.get_running_app()
         self.details = dict(info)
-        self.ids.labelName.text = info['name']
+        name = ''
+        if app.url_validator(info['url']):
+            name = '[u][ref=' + info['name'] + ']' + info['name'] + '[/ref][/u]'
+        else:
+            name = info['name']
+        self.ids.labelName.text = name
         self.ids.labelServings.text = info['servings']
         self.ids.labelPrep.text = info['preptime']
         self.ids.labelCook.text = info['cooktime']
         self.ids.labelIngred.text = info['ingredients']
         self.ids.labelInstruc.text = info['instructions']
-        imagePath = 'pictures/' + self.ids.labelName.text + '.jpg'
+        imagePath = 'pictures/' + info['name'] + '.jpg'
         if os.path.exists(imagePath):
             self.ids.recipeImage.source = imagePath
         else:
@@ -157,7 +163,7 @@ class ViewSpecific(Screen):
     def check(self, widg, *args):
         app = App.get_running_app()
         if widg.yes:
-            self.deleteRecipe(self.ids.labelName.text)
+            self.deleteRecipe(self.details['name'])
             app.root.ids.sm.current = 'ViewRec'
 
 
@@ -214,12 +220,19 @@ class importRecipe(Screen):
 class VanillaApp(App):
     offwhite = get_color_from_hex('FCFCFC')
     black = get_color_from_hex('0A0A0A')
-    blue = get_color_from_hex('4281A4')
+    blue = get_color_from_hex('718A9C')
     buttYellow = get_color_from_hex('FFF7D4')
     noImage = 'graphics/no_image.png'
 
     def build(self):
         return RootWidget()
+
+    def url_validator(self, url):
+        try:
+            result = urlparse(url)
+            return all([result.scheme, result.netloc, result.path])
+        except:
+            return False
 
 
 if __name__ == '__main__':
