@@ -1,8 +1,35 @@
 #:kivy 1.11
 #:import NoTransition kivy.uix.screenmanager.NoTransition
 
-<RootWidget>:
+<BoldedLabel@Label>:
+    size_hint: (.1, .1)
+    bold: True
+    color: app.black
+    font_size: 20
+    text_size: self.size
+    halign: 'left'
+    valign:'top'
 
+<WhiteButt@Button>:
+
+<GrapTxtIn@TextInput>:
+    background_normal: 'graphics/txtinput.png'
+    cursor_color: (0, 0, 0, 1)
+
+<AddNewPageLabel@Label>
+    size_hint: (.3, 1.0)
+    text_size:self.size
+    halign: 'right'
+    valign:'middle'
+    padding_x: 20
+
+<RootWidget>:
+    canvas.before:
+        Color:
+            rgba: app.offwhite
+        Rectangle:
+            pos: self.pos
+            size: self.size
     cols: 2
     
     BoxLayout:
@@ -28,7 +55,6 @@
             text: 'Import Recipe'
             on_press:
                 root.ids.sm.current = 'import'
-        Button:
 
     ScreenManager:
         id: sm 
@@ -68,14 +94,6 @@
             on_leave:
                 self.ids.entered_url.text = ""
 
-<BoldedLabel@Label>:
-    size_hint: (.1, .1)
-    bold: True
-    font_size: 20
-    text_size: self.size
-    halign: 'left'
-    valign:'top'
-
 <ViewSpecific>:
     
     BoxLayout:
@@ -99,7 +117,7 @@
         BoxLayout:
             size_hint: (1.0, .3)
             Image:
-                source: 'pictures/' + labelName.text + '.jpg'
+                id: recipeImage
                 size_hint_y: None
                 size_hint_x: .3
                 height: 135
@@ -145,15 +163,6 @@
                 text_size: self.size
                 halign: 'left'
                 valign:'top'
-                
-
-<AddNewPageLabel@Label>
-    size_hint: (.3, 1.0)
-    text_size:self.size
-    halign: 'right'
-    valign:'middle'
-    padding_x: 20
-
 
 <AddNewRecipe>:
 
@@ -163,52 +172,45 @@
             size_hint: (.55, 0.15)
             AddNewPageLabel:
                 text: "Name"      
-            TextInput:
+            GrapTxtIn:
                 multiline: False
-                cursor_color: (0, 0, 0, 1)
                 id: name
         BoxLayout:
             size_hint: (1.0, 0.15)
             AddNewPageLabel:
                 text: "Servings"
-            TextInput:
+            GrapTxtIn:
                 size_hint: (.5, 1.0)
-                cursor_color: (0, 0, 0, 1)
                 multiline: False
                 id: servings
             AddNewPageLabel:
                 text: "URL"
-            TextInput:
+            GrapTxtIn:
                 multiline: False
-                cursor_color: (0, 0, 0, 1)
                 id: url
         BoxLayout:
             size_hint: (1.0, 0.15)
             AddNewPageLabel:
                 text: "Prep Time"
-            TextInput:
+            GrapTxtIn:
                 size_hint: (.5, 1.0)
                 multiline: False
-                cursor_color: (0, 0, 0, 1)
                 id: prep
             AddNewPageLabel:
                 text: "Cook Time"
-            TextInput:
+            GrapTxtIn:
                 multiline: False
-                cursor_color: (0, 0, 0, 1)
                 id: cook
         BoxLayout:
             AddNewPageLabel:
                 text: "Ingredients "
-            TextInput:
+            GrapTxtIn:
                 id: ingred
-                cursor_color: (0, 0, 0, 1)
         BoxLayout:
             AddNewPageLabel:
                 text: "Directions"
-            TextInput:
+            GrapTxtIn:
                 id: instruc
-                cursor_color: (0, 0, 0, 1)
         Button:
             size_hint: (0.2, 0.2)
             id: submitRecipe
@@ -257,9 +259,8 @@
         Label:
             text: 'Enter the url of the recipe you want to import: '
             size_hint: (1.0, .2)
-        TextInput:
+        GrapTxtIn:
             id: entered_url
-            cursor_color: (0, 0, 0, 1)
             
         Button:
             text: 'Submit'
@@ -268,6 +269,22 @@
             pos_hint: {'right': 1.0}
             on_press:
                 root.parse(entered_url.text)
+
+<recipeButton>
+    id: rootButt
+    BoxLayout:
+        pos: self.parent.pos
+        size: self.parent.size
+        Image:
+            id: buttonImage
+            size_hint: (.4, 1.0)
+            pos_hint: {'top': 1.0}
+        Label:
+            text_size:self.size
+            halign: 'left'
+            valign: 'middle'
+            id: buttonLabel
+
 
 <ScrollGrid>
     height: self.minimum_height

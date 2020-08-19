@@ -14,10 +14,12 @@ from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
 from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
+from kivy.utils import get_color_from_hex
 import urllib.request
 from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
+import os.path
 
 Config.set('input', 'mouse', 'mouse,multitouch_on_demand')
 Config.set('graphics', 'height', '720')
@@ -27,7 +29,8 @@ Config.set('graphics', 'minimum_height', '720')
 Config.write()
 
 from kivy.core.window import Window
-#Window.clearcolor = (1, 1, 1, 1)
+#Window.clearcolor = get_color_from_hex('FCFCFC')
+#Window.bind(on_cursor_enter=lambda *__: Window.show())
 
 class AddNewRecipe(Screen):
     
@@ -57,7 +60,11 @@ class recipeButton(Button):
         self.details = dict(info)
         self.size_hint_y = None
         self.height = 100
-        self.text = info['name']
+        self.ids.buttonLabel.text = self.details['name']
+        #self.text = info['name']
+        imagePath = 'pictures/' + self.details['name'] + '.jpg'
+        if os.path.exists(imagePath):
+            self.ids.buttonImage.source = imagePath
 
 
 class ViewRecipes(Screen):
@@ -79,6 +86,7 @@ class ViewRecipes(Screen):
             new = recipeButton(info)
             new.bind(on_press=app.root.ids.sm.get_screen('ViewSpec').receiveInfo)
             layout.add_widget(new)
+
         main.add_widget(layout)
         self.add_widget(main)
         main.height = main.parent.height
@@ -102,6 +110,11 @@ class ViewSpecific(Screen):
         self.ids.labelCook.text = butt.details['cooktime']
         self.ids.labelIngred.text = butt.details['ingredients']
         self.ids.labelInstruc.text = butt.details['instructions']
+        imagePath = 'pictures/' + self.ids.labelName.text + '.jpg'
+        if os.path.exists(imagePath):
+            self.ids.recipeImage.source = imagePath
+        else:
+            self.ids.recipeImage.source = ''
         app.root.ids.sm.current = 'ViewSpec'
 
     def deleteRecipe(self, name):
@@ -143,7 +156,7 @@ class RootWidget(BoxLayout):
     def __init__(self, **kwargs):
         super(RootWidget, self).__init__(**kwargs)
         self.currentBut = self.ids.EnterNewBut
-    
+
 
 class importRecipe(Screen):
     def parse(self, url, *args):
@@ -179,16 +192,13 @@ class importRecipe(Screen):
             # app.root.ids.sm.get_screen('AddNew').addRecipe(info)
             # app.root.ids.sm.current = 'ViewRec'
         # else:
-        #     print('scrape failed')
-
-
-        
+        #     print('scrape failed')      
 
 
 class VanillaApp(App):
-
+    offwhite = get_color_from_hex('FCFCFC')
+    black = get_color_from_hex('0A0A0A')
     def build(self):
-        
         return RootWidget()
 
 
