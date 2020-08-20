@@ -172,35 +172,28 @@
                 id: IngredInstructlayout
                 height: self.minimum_height
                 size_hint_y: None
-                GridLayout:
-                    cols: 1
-                    height: self.minimum_height
-                    size_hint: (0.7, None)
-                    BoldedLabel:      
-                        height: 50
-                        text: 'Ingredients' 
-                    GenLabel:
-                        id: labelIngred       
-                        text_size: self.width, None
-                        size_hint_y: None
-                        height: self.texture_size[1]
-                        halign: 'left'
-                        valign: 'top'
-                GridLayout:
-                    cols: 1
-                    height: self.minimum_height
+                BoldedLabel:    
+                    size_hint: (0.7, None)  
+                    height: 50
+                    text: 'Ingredients'           
+                BoldedLabel:
                     size_hint: (1, None)
-                    BoldedLabel:
-                        size_hint_y: None
-                        height: 50
-                        text: 'Instructions'
-                    GenLabel:
-                        id: labelInstruc
-                        text_size: self.width, None
-                        size_hint_y:  None
-                        height: self.texture_size[1]
-                        halign: 'left'
-                        valign: 'top'
+                    height: 50
+                    text: 'Instructions'
+                GenLabel:
+                    id: labelIngred       
+                    text_size: self.width, None
+                    size_hint: (0.7, None)
+                    height: self.texture_size[1]
+                    halign: 'left'
+                    valign: 'top'
+                GenLabel:
+                    id: labelInstruc
+                    text_size: self.width, None
+                    size_hint_y:  None
+                    height: self.texture_size[1]
+                    halign: 'left'
+                    valign: 'top'
 
 <AddNewRecipe>:
 

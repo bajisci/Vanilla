@@ -110,7 +110,6 @@ class ViewRecipes(Screen):
         main.height = main.parent.height
 
 
-
 class ScrollMain(ScrollView):
     pass
 
