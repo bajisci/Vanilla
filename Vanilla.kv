@@ -82,12 +82,10 @@
             name: 'ViewRec'
             manager: 'sm'
             on_pre_enter: 
-                root.ids.sm.get_screen('ViewRec').generateWidgets()
+                #root.ids.sm.get_screen('ViewRec').generateWidgets()
                 root.currentBut.background_color = app.buttYellow
                 root.currentBut = ViewRecBut
                 root.currentBut.background_color = app.blue
-            on_leave:
-                self.clear_widgets()
 
         ViewSpecific:
             name: 'ViewSpec'
@@ -102,7 +100,6 @@
                 root.currentBut.background_color = app.blue
             on_leave:
                 self.ids.entered_url.text = ""
-
 
 <ViewSpecific>:
     GridLayout:
@@ -207,7 +204,6 @@
                             height: labelInstruc.texture_size[1]
                             halign: 'left'
                             valign: 'top'
-
 
 <AddNewRecipe>:
 

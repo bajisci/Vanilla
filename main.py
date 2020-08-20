@@ -14,6 +14,8 @@ from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
 from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
+from kivy.properties import ObjectProperty
+from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
 import urllib.request
 from urllib.parse import urlparse
@@ -35,14 +37,10 @@ from kivy.core.window import Window
 
 
 class AddNewRecipe(Screen):
-
-    def __init__(self, **kwargs):
-        super(AddNewRecipe, self).__init__(**kwargs)
-        self.details = {}
+    details = DictProperty()
 
     def addRecipe(self, info):
         store = JsonStore('recipes.json')
-        print(info['date'])
         store.put(info['name'],
                   servings=info['servings'],
                   url=info['url'],
@@ -51,6 +49,9 @@ class AddNewRecipe(Screen):
                   ingredients=info['ingredients'],
                   instructions=info['instructions'],
                   date=info['date'])
+        app = App.get_running_app()
+        new = recipeButton(info)
+        app.root.ids.sm.get_screen('ViewRec').layout.add_widget(new)
 
     def editRecipe(self, info):
         self.ids.name.text = info['name']
@@ -74,6 +75,7 @@ class recipeButton(Button):
         self.background_normal = ''
         self.background_down = ''
         self.ids.buttonLabel.text = self.details['name']
+        self.bind(on_press=partial(app.root.ids.sm.get_screen('ViewSpec').receiveInfo, self))
 
         imagePath = 'pictures/' + self.details['name'] + '.jpg'
 
@@ -85,12 +87,16 @@ class recipeButton(Button):
 
 class ViewRecipes(Screen):
 
-    def generateWidgets(self):
+    def __init__(self, info={}, **kwargs):
+        super(ViewRecipes, self).__init__(**kwargs)
+        self.layout = ScrollGrid()
+        self.main = ScrollMain()
+
+    def generateButtons(self):
         store = JsonStore('recipes.json')
         app = App.get_running_app()
         info = {}
-        layout = ScrollGrid()
-        main = ScrollMain()
+
         for r in store:
             if r:
                 info['name'] = r
@@ -102,41 +108,52 @@ class ViewRecipes(Screen):
                 info['instructions'] = store.get(r)['instructions']
                 info['date'] = store.get(r)['date']
                 new = recipeButton(info)
-                new.bind(on_press=partial(app.root.ids.sm.get_screen('ViewSpec').receiveInfo, new.details))
-                layout.add_widget(new)
+                self.layout.add_widget(new)
 
-        main.add_widget(layout)
-        self.add_widget(main)
-        main.height = main.parent.height
+        self.main.add_widget(self.layout)
+        self.add_widget(self.main)
+        self.main.height = self.main.parent.height
+    
+    def deleteRecipe(self, butt):
+        store = JsonStore('recipes.json')
+
+        if store.exists(butt.details['name']):
+            store.delete(butt.details['name'])
+        
+        self.layout.remove_widget(butt)
 
 
 class ScrollMain(ScrollView):
     pass
+
 
 class ScrollGrid(GridLayout):
     pass
 
 
 class ViewSpecific(Screen):
+    details = DictProperty()
+    theButton = ObjectProperty()
 
-    def __init__(self, **kwargs):
-        super(ViewSpecific, self).__init__(**kwargs)
-        self.details = {}
-
-    def receiveInfo(self, info, *args):
+    def receiveInfo(self, butt, *args):
         app = App.get_running_app()
+        info = butt.details
         self.details = dict(info)
+        self.theButton = butt
+        
         name = ''
         if app.url_validator(info['url']):
             name = '[u][ref=' + info['name'] + ']' + info['name'] + '[/ref][/u]'
         else:
             name = info['name']
+
         self.ids.labelName.text = name
         self.ids.labelServings.text = info['servings']
         self.ids.labelPrep.text = info['preptime']
         self.ids.labelCook.text = info['cooktime']
         self.ids.labelIngred.text = info['ingredients']
         self.ids.labelInstruc.text = info['instructions']
+
         imagePath = 'pictures/' + info['name'] + '.jpg'
         if os.path.exists(imagePath):
             self.ids.recipeImage.source = imagePath
@@ -144,11 +161,6 @@ class ViewSpecific(Screen):
             self.ids.recipeImage.source = app.noImage
         app.root.ids.sm.current = 'ViewSpec'
 
-    def deleteRecipe(self, name):
-        store = JsonStore('recipes.json')
-
-        if store.exists(name):
-            store.delete(name)
 
     def confirm(self):
         content = ConfirmPopup(text='Are you sure you want to delete this recipe?')
@@ -166,7 +178,7 @@ class ViewSpecific(Screen):
     def check(self, widg, *args):
         app = App.get_running_app()
         if widg.yes:
-            self.deleteRecipe(self.details['name'])
+            app.root.ids.sm.get_screen('ViewRec').deleteRecipe(self.theButton)
             app.root.ids.sm.current = 'ViewRec'
 
 
@@ -243,6 +255,9 @@ class VanillaApp(App):
         self.icon = 'graphics/vanilla_B4.png'
 
         return RootWidget()
+
+    def on_start(self):
+        self.root.ids.sm.get_screen('ViewRec').generateButtons()
 
     def url_validator(self, url):
         try:
