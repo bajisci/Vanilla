@@ -103,97 +103,111 @@
             on_leave:
                 self.ids.entered_url.text = ""
 
+
 <ViewSpecific>:
-    ScrollView:
-        bar_width: 8
-        do_scroll_x: False
-        scroll_type: ['bars']
-        GridLayout:
-            cols: 1
-            id: viewSpecMain
-            height: self.minimum_height
-            spacing: 4
-            size_hint_y: None
+    GridLayout:
+        cols: 1
+        BoxLayout:
+            height: 60
+            size_hint: (1.0, None)
+            WhiteButt:      
+                text: 'Back'
+                on_press:
+                    app.root.ids.sm.current = 'ViewRec'
             BoxLayout:
-                height: 60
-                size_hint: (1.0, None)
-                WhiteButt:      
-                    text: 'Back'
-                    on_press:
-                        app.root.ids.sm.current = 'ViewRec'
-                BoxLayout:
-                WhiteButt:
-                    text: 'Delete'
-                    on_press: root.confirm()       
-                BoxLayout:
-                WhiteButt:
-                    text: 'Edit'
-                    on_press:
-                        app.root.ids.sm.get_screen('AddNew').editRecipe(root.details)
-                        app.root.ids.sm.current = 'AddNew'
+            WhiteButt:
+                text: 'Delete'
+                on_press: root.confirm()       
             BoxLayout:
-                size_hint: (1.0, None)
-                height:135
-                Image:
-                    id: recipeImage
-                    size_hint_y: None
-                    size_hint_x: .3
-                    height: 135
-                    halign: 'left'
-                GenLabel:   
-                    font_size: 35
-                    text_size: self.size
-                    halign: 'left'
-                    padding_x: 20
-                    markup: True
-                    id: labelName
-                    on_ref_press: 
-                        wb.open(root.details['url'])
-            BoxLayout:
-                size_hint: (.7, None)
-                height: 70
-                GenLabel:
-                    bold: True
-                    text: 'Prep Time'
-                GenLabel:
-                    id: labelPrep
-                GenLabel:
-                    bold: True
-                    text: 'Cook Time'
-                GenLabel:
-                    id: labelCook
-                GenLabel:
-                    bold: True
-                    text: 'Servings'
-                GenLabel:
-                    id: labelServings
+            WhiteButt:
+                text: 'Edit'
+                on_press:
+                    app.root.ids.sm.get_screen('AddNew').editRecipe(root.details)
+                    app.root.ids.sm.current = 'AddNew'
+        ScrollView:
+            bar_width: 8
+            do_scroll_x: False
+            scroll_type: ['bars']
             GridLayout:
-                cols: 2
-                id: IngredInstructlayout
+                cols: 1
+                id: viewSpecMain
                 height: self.minimum_height
+                spacing: 4
                 size_hint_y: None
-                BoldedLabel:    
-                    size_hint: (0.7, None)  
-                    height: 50
-                    text: 'Ingredients'           
-                BoldedLabel:
-                    size_hint: (1, None)
-                    height: 50
-                    text: 'Instructions'
-                GenLabel:
-                    id: labelIngred       
-                    text_size: self.width, None
-                    size_hint: (0.7, None)
-                    height: self.texture_size[1]
-                    halign: 'left'
-                    valign: 'top'
-                GenLabel:
-                    id: labelInstruc
-                    text_size: self.width, None
-                    size_hint_y:  None
-                    height: self.texture_size[1]
-                    halign: 'left'
-                    valign: 'top'
+                BoxLayout:
+                    size_hint: (1.0, None)
+                    height:135
+                    Image:
+                        id: recipeImage
+                        size_hint_y: None
+                        size_hint_x: .3
+                        height: 135
+                        halign: 'left'
+                    GenLabel:   
+                        font_size: 35
+                        text_size: self.size
+                        halign: 'left'
+                        padding_x: 20
+                        markup: True
+                        id: labelName
+                        on_ref_press: 
+                            wb.open(root.details['url'])
+                BoxLayout:
+                    size_hint: (.7, None)
+                    height: 70
+                    GenLabel:
+                        bold: True
+                        text: 'Prep Time'
+                    GenLabel:
+                        id: labelPrep
+                    GenLabel:
+                        bold: True
+                        text: 'Cook Time'
+                    GenLabel:
+                        id: labelCook
+                    GenLabel:
+                        bold: True
+                        text: 'Servings'
+                    GenLabel:
+                        id: labelServings
+                GridLayout:
+                    cols: 2
+                    id: IngredInstructlayout
+                    height: self.minimum_height
+                    size_hint_y: None
+                    BoldedLabel:    
+                        size_hint: (0.7, None)  
+                        height: 50
+                        text: 'Ingredients'           
+                    BoldedLabel:
+                        size_hint: (1, None)
+                        height: 50
+                        text: 'Instructions'
+                    AnchorLayout
+                        anchor_x: 'left'
+                        anchor_y: 'top'
+                        size_hint_y: None
+                        height: max(labelIngred.height, labelInstruc.height)
+                        GenLabel:
+                            id: labelIngred       
+                            text_size: self.width, None
+                            size_hint: (0.7, None)
+                            height: labelIngred.texture_size[1]
+                            halign: 'left'
+                            valign: 'top'
+                    AnchorLayout
+                        anchor_x: 'left'
+                        anchor_y: 'top'
+                        size_hint_y: None
+                        height: max(labelIngred.height, labelInstruc.height)
+                        GenLabel:
+                            id: labelInstruc
+                            text_size: self.width, None
+                            size_hint_y: None
+                            height: labelInstruc.texture_size[1]
+                            halign: 'left'
+                            valign: 'top'
+
 
 <AddNewRecipe>:
 

@@ -240,7 +240,7 @@ class VanillaApp(App):
     noImage = 'graphics/no_image.png'
 
     def build(self):
-        self.icon = 'graphics/vanilla_B3.ico'
+        self.icon = 'graphics/vanilla_B4.png'
 
         return RootWidget()
 
