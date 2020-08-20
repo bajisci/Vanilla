@@ -1,6 +1,7 @@
 #:kivy 1.11
 #:import NoTransition kivy.uix.screenmanager.NoTransition
 #:import wb webbrowser
+#:import date datetime.date
 
 <GenLabel@Label>:
     color: app.black
@@ -140,7 +141,7 @@
                 on_ref_press: 
                     wb.open(root.details['url'])
         BoxLayout:
-            size_hint: (.5, .1)
+            size_hint: (.8, .1)
             GenLabel:
                 bold: True
                 text: 'Prep Time'
@@ -235,6 +236,7 @@
                 root.details['cooktime'] = cook.text
                 root.details['ingredients'] = ingred.text
                 root.details['instructions'] = instruc.text
+                root.details['date'] = date.today().strftime('%Y-%m-%d')
                 root.addRecipe(root.details)
                 name.text = ""
                 servings.text = ""

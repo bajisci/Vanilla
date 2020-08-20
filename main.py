@@ -17,6 +17,7 @@ from kivy.properties import StringProperty
 from kivy.utils import get_color_from_hex
 import urllib.request
 from urllib.parse import urlparse
+import datetime
 from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
@@ -41,13 +42,15 @@ class AddNewRecipe(Screen):
 
     def addRecipe(self, info):
         store = JsonStore('recipes.json')
+        print(info['date'])
         store.put(info['name'],
                   servings=info['servings'],
                   url=info['url'],
                   preptime=info['preptime'],
                   cooktime=info['cooktime'],
                   ingredients=info['ingredients'],
-                  instructions=info['instructions'])
+                  instructions=info['instructions'],
+                  date=info['date'])
 
     def editRecipe(self, info):
         self.ids.name.text = info['name']
@@ -97,6 +100,7 @@ class ViewRecipes(Screen):
                 info['cooktime'] = store.get(r)['cooktime']
                 info['ingredients'] = store.get(r)['ingredients']
                 info['instructions'] = store.get(r)['instructions']
+                info['date'] = store.get(r)['date']
                 new = recipeButton(info)
                 new.bind(on_press=partial(app.root.ids.sm.get_screen('ViewSpec').receiveInfo, new.details))
                 layout.add_widget(new)
@@ -188,9 +192,21 @@ class importRecipe(Screen):
         info['servings'] = recipe.yields()
         info['url'] = url
         info['preptime'] = '0'
-        info['cooktime'] = str(recipe.total_time())
+
+        cooktime = ''
+        cookminutes = recipe.total_time()
+        if cookminutes > 0:
+            hours = cookminutes // 60
+            if hours:
+                cooktime += str(hours) + ' hours '
+            remainMin = cookminutes % 60
+            if remainMin:
+                cooktime += str(remainMin) + ' minutes'
+        else:
+            cooktime = ''
+        info['cooktime'] = cooktime
         info['ingredients'] = '\n'.join(recipe.ingredients())
-        info['instructions'] = recipe.instructions()
+        info['instructions'] = '\n\n'.join(recipe.instructions().split('\n'))
         path = 'pictures/' + recipe.title() + '.jpg'
         opener = urllib.request.build_opener()
         opener.addheaders = [('User-agent', 'Mozilla/5.0')]
@@ -225,6 +241,8 @@ class VanillaApp(App):
     noImage = 'graphics/no_image.png'
 
     def build(self):
+        self.icon = 'graphics/vanilla_B3.ico'
+
         return RootWidget()
 
     def url_validator(self, url):
