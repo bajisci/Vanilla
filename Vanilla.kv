@@ -264,7 +264,7 @@
                 root.details['cooktime'] = cook.text
                 root.details['ingredients'] = ingred.text
                 root.details['instructions'] = instruc.text
-                root.details['date'] = date.today().strftime('%Y-%m-%d')
+                root.details['date'] = date.today().strftime('%Y-%m-%d-%H:%M:%S')
                 root.addRecipe(root.details)
                 name.text = ""
                 servings.text = ""
@@ -326,18 +326,33 @@
             valign: 'middle'
             id: buttonLabel
 
+<ViewRecipes>
+    GridLayout:
+        cols: 1
+        id: mainGrid
+        BoxLayout:
+            size_hint: None, None
+            size: self.minimum_size
+            GenLabel:
+                text: 'Sort by:'
+                size_hint: None, None
+                text_size: self.size
+                size: 100, 44
+                halign: 'right'
+                valign: 'middle'
+            Spinner:
+                size_hint: None, None
+                size: 100, 44
+                text: 'Default'
+                values: 'Name', 'Newest', 'Oldest', 'URL Name'
+                on_text:
+                    root.sortButtons(self.text)
+
 <ScrollGrid>
     height: self.minimum_height
     cols: 1
     spacing: 4
     size_hint_y: None
-    Spinner:
-        size_hint: None, None
-        size: 100, 44
-        text: 'Sort'
-        values: 'Name', 'Most Recent', 'Website'
-        on_text:
-            app.root.ids.sm.get_screen('ViewRec').sortButtons(self.text)
 
 <ScrollMain>
     bar_width: 8

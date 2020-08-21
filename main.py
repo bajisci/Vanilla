@@ -95,9 +95,7 @@ class ViewRecipes(Screen):
 
     def generateButtons(self):
         store = JsonStore('recipes.json')
-        app = App.get_running_app()
         info = {}
-
         for r in store:
             if r:
                 info['name'] = r
@@ -112,19 +110,39 @@ class ViewRecipes(Screen):
                 self.layout.add_widget(new)
 
         self.main.add_widget(self.layout)
-        self.add_widget(self.main)
+        self.ids.mainGrid.add_widget(self.main)
         self.main.height = self.main.parent.height
-    
+
     def deleteRecipe(self, butt):
         store = JsonStore('recipes.json')
-
         if store.exists(butt.details['name']):
             store.delete(butt.details['name'])
-        
+
         self.layout.remove_widget(butt)
 
     def sortButtons(self, value):
-        pass
+        buttons = self.layout.children[:]
+        self.layout.clear_widgets()
+        key = ''
+        way = False
+        if value == 'Name':
+            key = 'name'
+        elif value == 'Newest':
+            key = 'date'
+            way = True
+        elif value == 'Oldest':
+            key = 'date'
+        elif value == 'URL Name':
+            key = 'url'
+            way = True
+
+        buttons.sort(key=lambda x: x.details[key], reverse=way)
+
+        for button in buttons:
+            self.layout.add_widget(button)
+
+
+
 
 class ScrollMain(ScrollView):
     pass
