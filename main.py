@@ -8,6 +8,7 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.spinner import Spinner
 from kivy.graphics import Color
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.screenmanager import ScreenManager, Screen
@@ -75,7 +76,7 @@ class recipeButton(Button):
         self.background_normal = ''
         self.background_down = ''
         self.ids.buttonLabel.text = self.details['name']
-        self.bind(on_press=partial(app.root.ids.sm.get_screen('ViewSpec').receiveInfo, self))
+        self.bind(on_press=app.root.ids.sm.get_screen('ViewSpec').receiveInfo)
 
         imagePath = 'pictures/' + self.details['name'] + '.jpg'
 
@@ -122,6 +123,8 @@ class ViewRecipes(Screen):
         
         self.layout.remove_widget(butt)
 
+    def sortButtons(self, value):
+        pass
 
 class ScrollMain(ScrollView):
     pass
@@ -135,7 +138,7 @@ class ViewSpecific(Screen):
     details = DictProperty()
     theButton = ObjectProperty()
 
-    def receiveInfo(self, butt, *args):
+    def receiveInfo(self, butt):
         app = App.get_running_app()
         info = butt.details
         self.details = dict(info)
@@ -160,7 +163,6 @@ class ViewSpecific(Screen):
         else:
             self.ids.recipeImage.source = app.noImage
         app.root.ids.sm.current = 'ViewSpec'
-
 
     def confirm(self):
         content = ConfirmPopup(text='Are you sure you want to delete this recipe?')
