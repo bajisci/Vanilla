@@ -16,6 +16,7 @@ from kivy.config import Config
 from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
 from kivy.properties import ObjectProperty
+from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
 import urllib.request
@@ -87,6 +88,7 @@ class recipeButton(Button):
 
 
 class ViewRecipes(Screen):
+    notShownButtons = ListProperty()
 
     def __init__(self, info={}, **kwargs):
         super(ViewRecipes, self).__init__(**kwargs)
@@ -121,8 +123,7 @@ class ViewRecipes(Screen):
         self.layout.remove_widget(butt)
 
     def sortButtons(self, value):
-        buttons = self.layout.children[:]
-        self.layout.clear_widgets()
+
         key = ''
         way = False
         if value == 'Name':
@@ -136,13 +137,41 @@ class ViewRecipes(Screen):
             key = 'url'
             way = True
 
-        buttons.sort(key=lambda x: x.details[key], reverse=way)
+        if key:
+            buttons = self.layout.children[:]
+            self.layout.clear_widgets()
+            buttons.sort(key=lambda x: x.details[key].lower(), reverse=way)
+            for button in buttons:
+                self.layout.add_widget(button)
+
+    def search(self, text):
+        buttons = list(self.layout.children)
+        if self.notShownButtons:
+            buttons += self.notShownButtons
+            self.notShownButtons.clear()
+        self.layout.clear_widgets()
+        words = text.lower().split()
 
         for button in buttons:
-            self.layout.add_widget(button)
+            for word in words:
+                allWordsFound = True
+                if button.details['name'].lower().find(word) == -1 and \
+                   button.details['ingredients'].lower().find(word) == -1:
+                    allWordsFound = False
+                    break
+            if allWordsFound:
+                self.layout.add_widget(button)
+            else:
+                self.notShownButtons.append(button)
 
+    def restoreButtons(self):
+        if self.notShownButtons:
+            for button in self.notShownButtons:
+                self.layout.add_widget(button)
+            self.sortButtons(self.ids.sortSpin.text)
+            self.notShownButtons.clear()
 
-
+    
 
 class ScrollMain(ScrollView):
     pass
@@ -229,12 +258,17 @@ class importRecipe(Screen):
         if cookminutes > 0:
             hours = cookminutes // 60
             if hours:
-                cooktime += str(hours) + ' hours '
+                if hours > 1:
+                    cooktime += str(hours) + ' hours '
+                else:
+                    cooktime += str(hours) + ' hour '
             remainMin = cookminutes % 60
             if remainMin:
-                cooktime += str(remainMin) + ' minutes'
-        else:
-            cooktime = ''
+                if remainMin > 1:
+                    cooktime += str(remainMin) + ' minutes'
+                else:
+                    cooktime += str(remainMin) + ' minute'
+
         info['cooktime'] = cooktime
         info['ingredients'] = '\n'.join(recipe.ingredients())
         info['instructions'] = '\n\n'.join(recipe.instructions().split('\n'))
@@ -286,6 +320,8 @@ class VanillaApp(App):
         except:
             return False
 
+    def restoreFocus(self, widg, *ignore):
+        widg.focus = True
 
 if __name__ == '__main__':
     VanillaApp().run()

@@ -2,6 +2,8 @@
 #:import NoTransition kivy.uix.screenmanager.NoTransition
 #:import wb webbrowser
 #:import date datetime.date
+#:import Clock kivy.clock.Clock
+#:import partial functools.partial
 
 <GenLabel@Label>:
     color: app.black
@@ -16,7 +18,7 @@
 
 <AddNewPageLabel@GenLabel>
     size_hint: (.3, 1.0)
-    text_size:self.size
+    text_size: self.size
     halign: 'right'
     valign:'middle'
     padding_x: 20
@@ -62,8 +64,7 @@
             id: ImportBut
             text: 'Import Recipe'
             on_press:
-                root.ids.sm.current = 'import'
-        
+                root.ids.sm.current = 'import'    
 
     ScreenManager:
         id: sm 
@@ -85,6 +86,7 @@
                 root.currentBut.background_color = app.buttYellow
                 root.currentBut = ViewRecBut
                 root.currentBut.background_color = app.blue
+                self.sortButtons(self.ids.sortSpin.text)
 
         ViewSpecific:
             name: 'ViewSpec'
@@ -331,22 +333,44 @@
         cols: 1
         id: mainGrid
         BoxLayout:
-            size_hint: None, None
-            size: self.minimum_size
+            size_hint_y: None
+            height: 30
+            #width: self.minimum_width
             GenLabel:
                 text: 'Sort by:'
-                size_hint: None, None
+                size_hint_x: None
                 text_size: self.size
-                size: 100, 44
+                width: 100
                 halign: 'right'
                 valign: 'middle'
             Spinner:
-                size_hint: None, None
-                size: 100, 44
+                id: sortSpin
+                size_hint_x: None
+                width: 100
                 text: 'Default'
                 values: 'Name', 'Newest', 'Oldest', 'URL Name'
                 on_text:
                     root.sortButtons(self.text)
+            Widget:
+            GenLabel:
+                text: 'Search'
+                size_hint_x: None
+                text_size: self.size
+                width: 100
+                halign: 'right'
+                valign: 'middle'
+            GrapTxtIn:
+                id: searchTxt
+                size_hint_x: None
+                width: 250
+                multiline: False
+                on_text_validate:
+                    if searchTxt.text: root.search(searchTxt.text)
+                    Clock.schedule_once(partial(app.restoreFocus, self))
+                on_text:
+                    if not self.text: root.restoreButtons() 
+                    else: root.search(searchTxt.text)
+        
 
 <ScrollGrid>
     height: self.minimum_height
