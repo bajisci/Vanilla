@@ -7,8 +7,9 @@ from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
+from kivy.uix.dropdown import DropDown
 from kivy.uix.scrollview import ScrollView
-from kivy.uix.spinner import Spinner
+from kivy.uix.spinner import Spinner, SpinnerOption
 from kivy.graphics import Color
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.screenmanager import ScreenManager, Screen
@@ -85,6 +86,21 @@ class recipeButton(Button):
             self.ids.buttonImage.source = imagePath
         else:
             self.ids.buttonImage.source = app.noImage
+
+
+class SpinnerOptions(SpinnerOption):
+    def __init__(self, **kwargs):
+        super(SpinnerOptions, self).__init__(**kwargs)
+        app = App.get_running_app()
+        self.background_normal = ''
+        self.background_color = app.buttYellow
+        self.color = app.black
+
+
+class sortSpinner(Spinner):
+    def __init__(self, **kwargs):
+        super(sortSpinner, self).__init__(**kwargs)
+        self.option_cls = SpinnerOptions
 
 
 class ViewRecipes(Screen):

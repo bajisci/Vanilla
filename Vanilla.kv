@@ -123,8 +123,9 @@
                     app.root.ids.sm.get_screen('AddNew').editRecipe(root.details)
                     app.root.ids.sm.current = 'AddNew'
         ScrollView:
-            bar_width: 8
+            bar_width: 11
             do_scroll_x: False
+            scroll_wheel_distance: 40
             scroll_type: ['bars']
             GridLayout:
                 cols: 1
@@ -343,9 +344,12 @@
                 width: 100
                 halign: 'right'
                 valign: 'middle'
-            Spinner:
+            sortSpinner:
                 id: sortSpin
                 size_hint_x: None
+                background_normal: ''
+                background_color: app.buttYellow
+                color: app.black
                 width: 100
                 text: 'Default'
                 values: 'Name', 'Newest', 'Oldest', 'URL Name'
@@ -371,7 +375,6 @@
                     if not self.text: root.restoreButtons() 
                     else: root.search(searchTxt.text)
         
-
 <ScrollGrid>
     height: self.minimum_height
     cols: 1
@@ -379,7 +382,8 @@
     size_hint_y: None
 
 <ScrollMain>
-    bar_width: 8
+    bar_width: 11
+    scroll_wheel_distance: 40
     do_scroll_x: False
     scroll_type: ['bars']
 
