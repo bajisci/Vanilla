@@ -5,6 +5,12 @@
 #:import Clock kivy.clock.Clock
 #:import partial functools.partial
 
+<GenScrollView@ScrollView>:
+    bar_width: 11
+    scroll_wheel_distance: 40
+    do_scroll_x: False
+    scroll_type: ['bars']
+
 <GenLabel@Label>:
     color: app.black
 
@@ -122,11 +128,7 @@
                 on_press:
                     app.root.ids.sm.get_screen('AddNew').editRecipe(root.details)
                     app.root.ids.sm.current = 'AddNew'
-        ScrollView:
-            bar_width: 11
-            do_scroll_x: False
-            scroll_wheel_distance: 40
-            scroll_type: ['bars']
+        GenScrollView:
             GridLayout:
                 cols: 1
                 id: viewSpecMain
@@ -374,16 +376,14 @@
                 on_text:
                     if not self.text: root.restoreButtons() 
                     else: root.search(searchTxt.text)
+        GenScrollView:
+            id: ScrollMain
+            height: root.height
+            GridLayout:
+                id: ScrollGrid
+                height: self.minimum_height
+                cols: 1
+                spacing: 4
+                size_hint_y: None 
         
-<ScrollGrid>
-    height: self.minimum_height
-    cols: 1
-    spacing: 4
-    size_hint_y: None
-
-<ScrollMain>
-    bar_width: 11
-    scroll_wheel_distance: 40
-    do_scroll_x: False
-    scroll_type: ['bars']
 

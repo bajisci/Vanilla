@@ -54,7 +54,7 @@ class AddNewRecipe(Screen):
                   date=info['date'])
         app = App.get_running_app()
         new = recipeButton(info)
-        app.root.ids.sm.get_screen('ViewRec').layout.add_widget(new)
+        app.root.ids.sm.get_screen('ViewRec').buttHolder.add_widget(new)
 
     def editRecipe(self, info):
         self.ids.name.text = info['name']
@@ -105,13 +105,10 @@ class sortSpinner(Spinner):
 
 class ViewRecipes(Screen):
     notShownButtons = ListProperty()
-
-    def __init__(self, info={}, **kwargs):
-        super(ViewRecipes, self).__init__(**kwargs)
-        self.layout = ScrollGrid()
-        self.main = ScrollMain()
+    buttHolder = ObjectProperty()
 
     def generateButtons(self):
+        self.buttHolder = self.ids.ScrollGrid
         store = JsonStore('recipes.json')
         info = {}
         for r in store:
@@ -125,18 +122,14 @@ class ViewRecipes(Screen):
                 info['instructions'] = store.get(r)['instructions']
                 info['date'] = store.get(r)['date']
                 new = recipeButton(info)
-                self.layout.add_widget(new)
-
-        self.main.add_widget(self.layout)
-        self.ids.mainGrid.add_widget(self.main)
-        self.main.height = self.main.parent.height
+                self.buttHolder.add_widget(new)
 
     def deleteRecipe(self, butt):
         store = JsonStore('recipes.json')
         if store.exists(butt.details['name']):
             store.delete(butt.details['name'])
 
-        self.layout.remove_widget(butt)
+        self.buttHolder.remove_widget(butt)
 
     def sortButtons(self, value):
 
@@ -154,18 +147,18 @@ class ViewRecipes(Screen):
             way = True
 
         if key:
-            buttons = self.layout.children[:]
-            self.layout.clear_widgets()
+            buttons = self.buttHolder.children[:]
+            self.buttHolder.clear_widgets()
             buttons.sort(key=lambda x: x.details[key].lower(), reverse=way)
             for button in buttons:
-                self.layout.add_widget(button)
+                self.buttHolder.add_widget(button)
 
     def search(self, text):
-        buttons = list(self.layout.children)
+        buttons = list(self.buttHolder.children)
         if self.notShownButtons:
             buttons += self.notShownButtons
             self.notShownButtons.clear()
-        self.layout.clear_widgets()
+        self.buttHolder.clear_widgets()
         words = text.lower().split()
 
         for button in buttons:
@@ -176,25 +169,16 @@ class ViewRecipes(Screen):
                     allWordsFound = False
                     break
             if allWordsFound:
-                self.layout.add_widget(button)
+                self.buttHolder.add_widget(button)
             else:
                 self.notShownButtons.append(button)
 
     def restoreButtons(self):
         if self.notShownButtons:
             for button in self.notShownButtons:
-                self.layout.add_widget(button)
+                self.buttHolder.add_widget(button)
             self.sortButtons(self.ids.sortSpin.text)
             self.notShownButtons.clear()
-
-    
-
-class ScrollMain(ScrollView):
-    pass
-
-
-class ScrollGrid(GridLayout):
-    pass
 
 
 class ViewSpecific(Screen):
