@@ -35,6 +35,15 @@
     background_normal: ''
     background_down: ''
 
+<ImageButt@Button>:
+    background_color: app.offwhite
+    background_normal: ''
+    background_down: ''
+    size_hint_x: None
+    width: 50
+
+
+
 <GrapTxtIn@TextInput>:
     background_normal: 'graphics/txtinput.png'
     cursor_color: (0, 0, 0, 1)
@@ -112,22 +121,30 @@
     GridLayout:
         cols: 1
         BoxLayout:
-            height: 60
+            height: 45
             size_hint: (1.0, None)
-            WhiteButt:      
-                text: 'Back'
+            ImageButt:
                 on_press:
                     app.root.ids.sm.current = 'ViewRec'
+                Image:
+                    pos: self.parent.pos
+                    size: self.parent.size
+                    source: 'graphics/back_arrow.png'
             BoxLayout:
-            WhiteButt:
-                text: 'Delete'
-                on_press: root.confirm()       
-            BoxLayout:
-            WhiteButt:
-                text: 'Edit'
+            ImageButt:
                 on_press:
                     app.root.ids.sm.get_screen('AddNew').editRecipe(root.details)
                     app.root.ids.sm.current = 'AddNew'
+                Image:
+                    pos: self.parent.pos
+                    size: self.parent.size
+                    source: 'graphics/edit.png'
+            ImageButt:
+                on_press: root.confirm()
+                Image:
+                    pos: self.parent.pos
+                    size: self.parent.size
+                    source: 'graphics/trash.png'    
         GenScrollView:
             GridLayout:
                 cols: 1
