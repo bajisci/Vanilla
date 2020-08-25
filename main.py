@@ -34,7 +34,7 @@ Config.set('graphics', 'width', '1280')
 Config.set('graphics', 'minimum_width', '1280')
 Config.set('graphics', 'minimum_height', '720')
 Config.write()
-
+#test
 from kivy.core.window import Window
 #Window.bind(on_cursor_enter=lambda *__: Window.show())
 
