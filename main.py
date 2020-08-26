@@ -290,13 +290,17 @@ class ImportRecipe(Screen):
                     return
                 info['name'] = unescape(str(recipe['name']))
 
-                if isinstance(recipe['recipeYield'], int) or isinstance(recipe['recipeYield'], str):
-                    info['servings'] = str(recipe['recipeYield'])
-                elif isinstance(recipe['recipeYield'], list):
-                    info['servings'] = str(recipe['recipeYield'][0])
+                if 'recipeYield' in recipe:
+                    if isinstance(recipe['recipeYield'], int) or isinstance(recipe['recipeYield'], str):
+                        info['servings'] = str(recipe['recipeYield'])
+                    elif isinstance(recipe['recipeYield'], list):
+                        info['servings'] = str(recipe['recipeYield'][0])
+                    else:
+                        info['servings'] = ''
+                        print('recipe yield was neither int, string or list') #better error checking
                 else:
+                    print('no recipe yield')
                     info['servings'] = ''
-                    print('recipe yield was neither int, string or list') #better error checking
 
                 info['preptime'] = handleTime(recipe, 'prepTime')
                 info['cooktime'] = handleTime(recipe, 'cookTime')
