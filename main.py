@@ -34,7 +34,7 @@ Config.set('graphics', 'width', '1280')
 Config.set('graphics', 'minimum_width', '1280')
 Config.set('graphics', 'minimum_height', '720')
 Config.write()
-#test
+
 from kivy.core.window import Window
 #Window.bind(on_cursor_enter=lambda *__: Window.show())
 
@@ -53,7 +53,7 @@ class AddNewRecipe(Screen):
                   instructions=info['instructions'],
                   date=info['date'])
         app = App.get_running_app()
-        new = recipeButton(info)
+        new = RecipeButton(info)
         app.root.ids.sm.get_screen('ViewRec').buttHolder.add_widget(new)
 
     def editRecipe(self, info):
@@ -66,10 +66,10 @@ class AddNewRecipe(Screen):
         self.ids.url.text = info['url']
 
 
-class recipeButton(Button):
+class RecipeButton(Button):
 
     def __init__(self, info={}, **kwargs):
-        super(recipeButton, self).__init__(**kwargs)
+        super(RecipeButton, self).__init__(**kwargs)
         app = App.get_running_app()
         self.details = dict(info)
         self.size_hint_y = None
@@ -121,7 +121,7 @@ class ViewRecipes(Screen):
                 info['ingredients'] = store.get(r)['ingredients']
                 info['instructions'] = store.get(r)['instructions']
                 info['date'] = store.get(r)['date']
-                new = recipeButton(info)
+                new = RecipeButton(info)
                 self.buttHolder.add_widget(new)
 
     def deleteRecipe(self, butt):
@@ -236,66 +236,64 @@ class ConfirmPopup(GridLayout):
     yes = False
 
 
+class GenericPopup(GridLayout):
+    text = StringProperty()
+
+
 class RootWidget(BoxLayout):
     info = {}
 
     def __init__(self, **kwargs):
         super(RootWidget, self).__init__(**kwargs)
-        self.currentBut = self.ids.EnterNewBut
+        self.currentBut = self.ids.ViewRecBut
 
 
-class importRecipe(Screen):
+class ImportRecipe(Screen):
     def parse(self, url, *args):
-        recipe = scrape_me(url)
-        info = {}
-        info['name'] = recipe.title()
-        info['servings'] = recipe.yields()
-        info['url'] = url
-        info['preptime'] = '0'
-
-        cooktime = ''
-        cookminutes = recipe.total_time()
-        if cookminutes > 0:
-            hours = cookminutes // 60
-            if hours:
-                if hours > 1:
-                    cooktime += str(hours) + ' hours '
-                else:
-                    cooktime += str(hours) + ' hour '
-            remainMin = cookminutes % 60
-            if remainMin:
-                if remainMin > 1:
-                    cooktime += str(remainMin) + ' minutes'
-                else:
-                    cooktime += str(remainMin) + ' minute'
-
-        info['cooktime'] = cooktime
-        info['ingredients'] = '\n'.join(recipe.ingredients())
-        info['instructions'] = '\n\n'.join(recipe.instructions().split('\n'))
-        path = 'pictures/' + recipe.title() + '.jpg'
-        opener = urllib.request.build_opener()
-        opener.addheaders = [('User-agent', 'Mozilla/5.0')]
-        urllib.request.install_opener(opener)
-        urllib.request.urlretrieve(recipe.image(), path)
         app = App.get_running_app()
-        app.root.ids.sm.get_screen('AddNew').editRecipe(info)
-        app.root.ids.sm.current = 'AddNew'
-        # recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=False)
-        # if len(recipe_list):
-        #     info = {}
-        #     recipe = recipe_list[0]
-        #     info['name'] = str(recipe['name'])
-        #     info['servings'] = str(recipe['recipeYield'])
-        #     info['url'] = url
-        #     info['preptime'] = str(recipe['prepTime'])
-        #     info['cooktime'] = str(recipe['totalTime'])
-        #     info['ingredients'] = str(recipe['recipeIngredient'])
-        #     info['instructions'] = str(recipe['recipeInstructions'])
-            # app = App.get_running_app()
-            # app.root.ids.sm.get_screen('AddNew').addRecipe(info)
-            # app.root.ids.sm.current = 'ViewRec'
-        # else:
-        #     print('scrape failed')      
+
+        if not app.url_validator(url):
+            app.pop("URL format is invalid, try again.")
+            return
+
+        info = {}
+        info['url'] = url
+        try:
+            recipe = scrape_me(url)          
+            info['name'] = recipe.title()
+            info['servings'] = recipe.yields()
+            info['preptime'] = ' '
+            info['cooktime'] = app.formatMinutes(recipe.total_time())
+            info['ingredients'] = '\n'.join(recipe.ingredients())
+            info['instructions'] = '\n\n'.join([word.strip('\n ') for word in recipe.instructions().split('\n') if word])
+            path = 'pictures/' + recipe.title() + '.jpg'
+            opener = urllib.request.build_opener()
+            opener.addheaders = [('User-agent', 'Mozilla/5.0')]
+            urllib.request.install_opener(opener)
+            urllib.request.urlretrieve(recipe.image(), path)
+
+        except Exception:
+            print("default recipescrape failed")
+            recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=True)
+            if len(recipe_list):
+                recipe = recipe_list[0]
+                info['name'] = recipe['name']
+                info['servings'] = recipe['recipeYield'][0] 
+                info['preptime'] = app.formatMinutes(recipe['prepTime'].seconds//60)
+                info['cooktime'] = app.formatMinutes(recipe['totalTime'].seconds//60)
+                info['ingredients'] = '\n'.join(recipe['recipeIngredient'])
+                info['instructions'] = '\n\n'.join([step['text'] for step in recipe['recipeInstructions']])
+                path = 'pictures/' + recipe['name'] + '.jpg'
+                opener = urllib.request.build_opener()
+                opener.addheaders = [('User-agent', 'Mozilla/5.0')]
+                urllib.request.install_opener(opener)
+                urllib.request.urlretrieve(recipe['image'][0], path)
+            else:
+                app.pop("Unable to find recipe information, either there isn't one or it wasn't recognized as one.")
+                return
+
+            app.root.ids.sm.get_screen('AddNew').editRecipe(info)
+            app.root.ids.sm.current = 'AddNew'
 
 
 class VanillaApp(App):
@@ -306,7 +304,7 @@ class VanillaApp(App):
     noImage = 'graphics/no_image.png'
 
     def build(self):
-        self.icon = 'graphics/vanilla_B4.png'
+        self.icon = 'graphics/vanilla_B3.ico'
 
         return RootWidget()
 
@@ -317,8 +315,37 @@ class VanillaApp(App):
         try:
             result = urlparse(url)
             return all([result.scheme, result.netloc, result.path])
-        except:
+        except Exception:
             return False
+
+    def pop(self, info):
+        content = GenericPopup(text=info)
+        popup = Popup(title='',
+                      separator_height=0,
+                      content=content,
+                      size_hint=(None, None),
+                      size=(300, 130),
+                      auto_dismiss=True)
+        content.ids.ok.bind(on_release=popup.dismiss)
+        popup.open()
+
+    def formatMinutes(self, minutes):
+        cooktime = ''
+        if minutes > 0:
+            hours = minutes // 60
+            if hours:
+                if hours > 1:
+                    cooktime += str(hours) + ' hours '
+                else:
+                    cooktime += str(hours) + ' hour '
+            remainMin = minutes % 60
+            if remainMin:
+                if remainMin > 1:
+                    cooktime += str(remainMin) + ' mins'
+                else:
+                    cooktime += str(remainMin) + ' min'
+
+        return cooktime
 
     def restoreFocus(self, widg, *ignore):
         widg.focus = True

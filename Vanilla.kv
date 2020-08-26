@@ -1,7 +1,7 @@
 #:kivy 1.11
 #:import NoTransition kivy.uix.screenmanager.NoTransition
 #:import wb webbrowser
-#:import date datetime.date
+#:import dt datetime
 #:import Clock kivy.clock.Clock
 #:import partial functools.partial
 
@@ -23,7 +23,7 @@
     valign:'top'
 
 <AddNewPageLabel@GenLabel>
-    size_hint: (.3, 1.0)
+    size_hint: (.4, 1.0)
     text_size: self.size
     halign: 'right'
     valign:'middle'
@@ -56,36 +56,41 @@
             pos: self.pos
             size: self.size
     cols: 2
-    
+
     BoxLayout:
         orientation: 'vertical'
         size_hint: (0.3, 0.35)
         pos_hint: {'top': 1.0}
         padding: [2, 2, 2, 2]
         WhiteButt:
-            id: EnterNewBut
-            text: 'Enter New Recipe'
-            background_color: app.blue
-            on_press: 
-                root.ids.sm.current = 'AddNew'
-                
-        WhiteButt:
             id: ViewRecBut
             text: 'View Recipes'
+            background_color: app.blue
             on_press:
                 root.ids.sm.current = 'ViewRec'
-                
+        WhiteButt:
+            id: EnterNewBut
+            text: 'Enter New Recipe'
+            on_press:
+                root.ids.sm.current = 'AddNew'
         WhiteButt:
             id: ImportBut
             text: 'Import Recipe'
             on_press:
-                root.ids.sm.current = 'import'    
-
+                root.ids.sm.current = 'import'
     ScreenManager:
-        id: sm 
+        id: sm
         size_hint_y: None
         height: root.height
         transition: NoTransition()
+        ViewRecipes:
+            name: 'ViewRec'
+            manager: 'sm'
+            on_pre_enter:
+                root.currentBut.background_color = app.buttYellow
+                root.currentBut = ViewRecBut
+                root.currentBut.background_color = app.blue
+                self.sortButtons(self.ids.sortSpin.text)
         AddNewRecipe:
             name: 'AddNew'
             manager: 'sm'
@@ -93,21 +98,10 @@
                 root.currentBut.background_color = app.buttYellow
                 root.currentBut = EnterNewBut
                 root.currentBut.background_color = app.blue
-
-        ViewRecipes:
-            name: 'ViewRec'
-            manager: 'sm'
-            on_pre_enter: 
-                root.currentBut.background_color = app.buttYellow
-                root.currentBut = ViewRecBut
-                root.currentBut.background_color = app.blue
-                self.sortButtons(self.ids.sortSpin.text)
-
         ViewSpecific:
             name: 'ViewSpec'
             manager: 'sm'
-        
-        importRecipe:
+        ImportRecipe:
             name: 'import'
             manager: 'sm'
             on_pre_enter:
@@ -144,12 +138,13 @@
                 Image:
                     pos: self.parent.pos
                     size: self.parent.size
-                    source: 'graphics/trash.png'    
+                    source: 'graphics/trash.png'
         GenScrollView:
             GridLayout:
                 cols: 1
                 id: viewSpecMain
                 height: self.minimum_height
+                padding: 10
                 spacing: 4
                 size_hint_y: None
                 BoxLayout:
@@ -157,63 +152,71 @@
                     height:135
                     Image:
                         id: recipeImage
-                        size_hint_y: None
                         size_hint_x: .3
-                        height: 135
                         halign: 'left'
-                    GenLabel:   
+                    GenLabel:
                         font_size: 35
                         text_size: self.size
                         halign: 'left'
                         padding_x: 20
                         markup: True
                         id: labelName
-                        on_ref_press: 
+                        on_ref_press:
                             wb.open(root.details['url'])
                 BoxLayout:
-                    size_hint: (.7, None)
-                    height: 70
+                    size_hint: (None, None)
+                    width: 500
+                    height: 50
                     GenLabel:
                         bold: True
                         text: 'Prep Time'
                     GenLabel:
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
                         id: labelPrep
                     GenLabel:
                         bold: True
                         text: 'Cook Time'
                     GenLabel:
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
                         id: labelCook
                     GenLabel:
                         bold: True
                         text: 'Servings'
                     GenLabel:
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
                         id: labelServings
                 GridLayout:
                     cols: 2
                     id: IngredInstructlayout
                     height: self.minimum_height
                     size_hint_y: None
-                    BoldedLabel:    
-                        size_hint: (0.7, None)  
+                    BoldedLabel:
+                        size_hint: (0.7, None)
                         height: 50
-                        text: 'Ingredients'           
+                        text: 'Ingredients'
                     BoldedLabel:
                         size_hint: (1, None)
                         height: 50
                         text: 'Instructions'
-                    AnchorLayout
+                    AnchorLayout:
                         anchor_x: 'left'
                         anchor_y: 'top'
                         size_hint_y: None
                         height: max(labelIngred.height, labelInstruc.height)
                         GenLabel:
-                            id: labelIngred       
+                            id: labelIngred
                             text_size: self.width, None
                             size_hint: (0.7, None)
                             height: labelIngred.texture_size[1]
                             halign: 'left'
                             valign: 'top'
-                    AnchorLayout
+                    AnchorLayout:
                         anchor_x: 'left'
                         anchor_y: 'top'
                         size_hint_y: None
@@ -227,13 +230,13 @@
                             valign: 'top'
 
 <AddNewRecipe>:
-
     BoxLayout:
         orientation: 'vertical'
+        padding: 10
         BoxLayout:
             size_hint: (.55, 0.15)
             AddNewPageLabel:
-                text: "Name"      
+                text: "Name"
             GrapTxtIn:
                 multiline: False
                 id: name
@@ -251,25 +254,36 @@
                 multiline: False
                 id: url
         BoxLayout:
-            size_hint: (1.0, 0.15)
+            size_hint: (0.7, 0.15)
             AddNewPageLabel:
                 text: "Prep Time"
             GrapTxtIn:
-                size_hint: (.5, 1.0)
+                size_hint_x: .4
                 multiline: False
                 id: prep
             AddNewPageLabel:
                 text: "Cook Time"
             GrapTxtIn:
+                size_hint_x: .4
                 multiline: False
                 id: cook
-        BoxLayout:
             AddNewPageLabel:
+                text: "Total Time"
+            GrapTxtIn:
+                size_hint_x: .4
+                multiline: False
+                id: total
+        BoxLayout:
+            size_hint_x: 0.8
+            AddNewPageLabel:
+                size_hint_x: 0.25
                 text: "Ingredients "
             GrapTxtIn:
                 id: ingred
         BoxLayout:
+            size_hint_x: 0.8
             AddNewPageLabel:
+                size_hint_x: 0.25
                 text: "Directions"
             GrapTxtIn:
                 id: instruc
@@ -284,9 +298,10 @@
                 root.details['url'] = url.text
                 root.details['preptime'] = prep.text
                 root.details['cooktime'] = cook.text
+                root.details['totaltime'] = total.text
                 root.details['ingredients'] = ingred.text
                 root.details['instructions'] = instruc.text
-                root.details['date'] = date.today().strftime('%Y-%m-%d-%H:%M:%S')
+                root.details['date'] = dt.datetime.now().strftime('%Y/%m/%d %H:%M:%S')
                 root.addRecipe(root.details)
                 name.text = ""
                 servings.text = ""
@@ -313,10 +328,23 @@
             id: no
 			text: 'No'
             on_press: root.yes = False
+<GenericPopup>:
+    cols:1
+	Label:
+		text: root.text
+    AnchorLayout:
+        anchor_x: 'center'
+        anchor_y: 'top'
+        WhiteButt:
+            id: ok
+            text: 'Ok'
+            size_hint: None, None
+            size: dp(100), dp(44)
 
-<importRecipe>:
+<ImportRecipe>:
     BoxLayout:
         orientation: 'vertical'
+        padding: 10
         pos_hint: {'top': 1.0}
         size_hint: (.6, .4)
         GenLabel:
@@ -324,7 +352,6 @@
             size_hint: (1.0, .2)
         GrapTxtIn:
             id: entered_url
-            
         WhiteButt:
             text: 'Submit'
             id: urlSubmit
@@ -333,7 +360,7 @@
             on_press:
                 root.parse(entered_url.text)
 
-<recipeButton>
+<RecipeButton>:
     id: rootButt
     BoxLayout:
         pos: self.parent.pos
@@ -348,7 +375,7 @@
             valign: 'middle'
             id: buttonLabel
 
-<ViewRecipes>
+<ViewRecipes>:
     GridLayout:
         cols: 1
         id: mainGrid
@@ -391,7 +418,7 @@
                     if searchTxt.text: root.search(searchTxt.text)
                     Clock.schedule_once(partial(app.restoreFocus, self))
                 on_text:
-                    if not self.text: root.restoreButtons() 
+                    if not self.text: root.restoreButtons()
                     else: root.search(searchTxt.text)
         GenScrollView:
             id: ScrollMain
@@ -401,6 +428,4 @@
                 height: self.minimum_height
                 cols: 1
                 spacing: 4
-                size_hint_y: None 
-        
-
+                size_hint_y: None
