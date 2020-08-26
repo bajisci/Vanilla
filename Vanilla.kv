@@ -165,7 +165,7 @@
                             wb.open(root.details['url'])
                 BoxLayout:
                     size_hint: (None, None)
-                    width: 500
+                    width: 700
                     height: 50
                     GenLabel:
                         bold: True
@@ -183,6 +183,14 @@
                         halign: 'left'
                         valign: 'middle'
                         id: labelCook
+                    GenLabel:
+                        bold: True
+                        text: 'Total Time'
+                    GenLabel:
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                        id: labelTotal
                     GenLabel:
                         bold: True
                         text: 'Servings'

@@ -20,9 +20,9 @@ from kivy.properties import ObjectProperty
 from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
-import urllib.request
-from urllib.parse import urlparse
 import datetime
+import urllib.request
+from html import unescape
 from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
@@ -49,6 +49,7 @@ class AddNewRecipe(Screen):
                   url=info['url'],
                   preptime=info['preptime'],
                   cooktime=info['cooktime'],
+                  totaltime=info['totaltime'],
                   ingredients=info['ingredients'],
                   instructions=info['instructions'],
                   date=info['date'])
@@ -61,6 +62,7 @@ class AddNewRecipe(Screen):
         self.ids.servings.text = info['servings']
         self.ids.prep.text = info['preptime']
         self.ids.cook.text = info['cooktime']
+        self.ids.total.text = info['totaltime']
         self.ids.ingred.text = info['ingredients']
         self.ids.instruc.text = info['instructions']
         self.ids.url.text = info['url']
@@ -113,14 +115,8 @@ class ViewRecipes(Screen):
         info = {}
         for r in store:
             if r:
+                info = dict(store.get(r))
                 info['name'] = r
-                info['servings'] = store.get(r)['servings']
-                info['url'] = store.get(r)['url']
-                info['preptime'] = store.get(r)['preptime']
-                info['cooktime'] = store.get(r)['cooktime']
-                info['ingredients'] = store.get(r)['ingredients']
-                info['instructions'] = store.get(r)['instructions']
-                info['date'] = store.get(r)['date']
                 new = RecipeButton(info)
                 self.buttHolder.add_widget(new)
 
@@ -201,6 +197,7 @@ class ViewSpecific(Screen):
         self.ids.labelServings.text = info['servings']
         self.ids.labelPrep.text = info['preptime']
         self.ids.labelCook.text = info['cooktime']
+        self.ids.labelTotal.text = info['totaltime']
         self.ids.labelIngred.text = info['ingredients']
         self.ids.labelInstruc.text = info['instructions']
 
@@ -252,18 +249,19 @@ class ImportRecipe(Screen):
     def parse(self, url, *args):
         app = App.get_running_app()
 
-        if not app.url_validator(url):
-            app.pop("URL format is invalid, try again.")
-            return
+        # if not app.url_validator(url):
+        #     app.pop("URL format is invalid, try again.")
+        #     return
 
         info = {}
         info['url'] = url
         try:
-            recipe = scrape_me(url)          
+            recipe = scrape_me(url)        
             info['name'] = recipe.title()
             info['servings'] = recipe.yields()
             info['preptime'] = ' '
-            info['cooktime'] = app.formatMinutes(recipe.total_time())
+            info['cooktime'] = ' '
+            info['totaltime'] = app.formatMinutes(recipe.total_time())
             info['ingredients'] = '\n'.join(recipe.ingredients())
             info['instructions'] = '\n\n'.join([word.strip('\n ') for word in recipe.instructions().split('\n') if word])
             path = 'pictures/' + recipe.title() + '.jpg'
@@ -277,13 +275,25 @@ class ImportRecipe(Screen):
             recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=True)
             if len(recipe_list):
                 recipe = recipe_list[0]
-                info['name'] = recipe['name']
+                info['name'] = unescape(recipe['name'])
                 info['servings'] = recipe['recipeYield'][0] 
                 info['preptime'] = app.formatMinutes(recipe['prepTime'].seconds//60)
-                info['cooktime'] = app.formatMinutes(recipe['totalTime'].seconds//60)
-                info['ingredients'] = '\n'.join(recipe['recipeIngredient'])
-                info['instructions'] = '\n\n'.join([step['text'] for step in recipe['recipeInstructions']])
-                path = 'pictures/' + recipe['name'] + '.jpg'
+                info['cooktime'] = app.formatMinutes(recipe['cookTime'].seconds//60)
+                info['totaltime'] = app.formatMinutes(recipe['totalTime'].seconds//60)
+                info['ingredients'] = unescape('\n'.join(recipe['recipeIngredient']))
+
+                instructions = []
+                for step in recipe['recipeInstructions']:
+                    if 'text' in step:
+                        instructions.append(step['text'].strip('\n'))
+                    elif 'itemListElement' in step:
+                        instructions.append(step['name'])
+                        for substep in step['itemListElement']:
+                            if 'text' in substep:
+                                instructions.append(substep['text'])
+
+                info['instructions'] = unescape('\n\n'.join(instructions))
+                path = 'pictures/' + info['name'] + '.jpg'
                 opener = urllib.request.build_opener()
                 opener.addheaders = [('User-agent', 'Mozilla/5.0')]
                 urllib.request.install_opener(opener)
@@ -292,8 +302,8 @@ class ImportRecipe(Screen):
                 app.pop("Unable to find recipe information, either there isn't one or it wasn't recognized as one.")
                 return
 
-            app.root.ids.sm.get_screen('AddNew').editRecipe(info)
-            app.root.ids.sm.current = 'AddNew'
+        app.root.ids.sm.get_screen('AddNew').editRecipe(info)
+        app.root.ids.sm.current = 'AddNew'
 
 
 class VanillaApp(App):
