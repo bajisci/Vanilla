@@ -247,6 +247,16 @@ class RootWidget(BoxLayout):
 
 class ImportRecipe(Screen):
     def parse(self, url, *args):
+
+        def handleTime(recipeDict, key):
+            if key in recipeDict and recipeDict[key]:
+                if type(recipeDict[key]) is datetime.timedelta:
+                    return app.formatMinutes(recipeDict[key].seconds//60)
+                else:
+                    return str(recipeDict[key])
+            else:
+                return ''
+
         app = App.get_running_app()
 
         # if not app.url_validator(url):
@@ -256,11 +266,11 @@ class ImportRecipe(Screen):
         info = {}
         info['url'] = url
         try:
-            recipe = scrape_me(url)        
+            recipe = scrape_me(url)
             info['name'] = recipe.title()
             info['servings'] = recipe.yields()
-            info['preptime'] = ' '
-            info['cooktime'] = ' '
+            info['preptime'] = ''
+            info['cooktime'] = ''
             info['totaltime'] = app.formatMinutes(recipe.total_time())
             info['ingredients'] = '\n'.join(recipe.ingredients())
             info['instructions'] = '\n\n'.join([word.strip('\n ') for word in recipe.instructions().split('\n') if word])
@@ -275,31 +285,82 @@ class ImportRecipe(Screen):
             recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=True)
             if len(recipe_list):
                 recipe = recipe_list[0]
-                info['name'] = unescape(recipe['name'])
-                info['servings'] = recipe['recipeYield'][0] 
-                info['preptime'] = app.formatMinutes(recipe['prepTime'].seconds//60)
-                info['cooktime'] = app.formatMinutes(recipe['cookTime'].seconds//60)
-                info['totaltime'] = app.formatMinutes(recipe['totalTime'].seconds//60)
-                info['ingredients'] = unescape('\n'.join(recipe['recipeIngredient']))
+                if 'name' not in recipe:
+                    app.pop("Recipe information not found")
+                    return
+                info['name'] = unescape(str(recipe['name']))
 
-                instructions = []
-                for step in recipe['recipeInstructions']:
-                    if 'text' in step:
-                        instructions.append(step['text'].strip('\n'))
-                    elif 'itemListElement' in step:
-                        instructions.append(step['name'])
-                        for substep in step['itemListElement']:
-                            if 'text' in substep:
-                                instructions.append(substep['text'])
+                if isinstance(recipe['recipeYield'], int) or isinstance(recipe['recipeYield'], str):
+                    info['servings'] = str(recipe['recipeYield'])
+                elif isinstance(recipe['recipeYield'], list):
+                    info['servings'] = str(recipe['recipeYield'][0])
+                else:
+                    info['servings'] = ''
+                    print('recipe yield was neither int, string or list') #better error checking
 
-                info['instructions'] = unescape('\n\n'.join(instructions))
+                info['preptime'] = handleTime(recipe, 'prepTime')
+                info['cooktime'] = handleTime(recipe, 'cookTime')
+                info['totaltime'] = handleTime(recipe, 'totalTime')
+                
+                if 'recipeIngredient' in recipe:
+                    if isinstance(recipe['recipeIngredient'], list):
+                        info['ingredients'] = unescape('\n'.join(recipe['recipeIngredient']))
+                    elif isinstance(recipe['recipeIngredient'], str):
+                        info['ingredients'] = unescape(recipe['recipeIngredient'])
+                    else:
+                        info['ingredients'] = ''
+                        print('ingredients were neither a str or list')
+                else:
+                    info['ingredients'] = ''
+
+                if 'recipeInstructions' in recipe:
+                    scrapedInstruct = recipe['recipeInstructions']
+                    instructions = []
+                    if isinstance(scrapedInstruct, list):
+                        if isinstance(scrapedInstruct[0], dict):
+                            for step in scrapedInstruct:
+                                if 'text' in step:
+                                    instructions.append(step['text'].strip('\n'))
+                                elif 'itemListElement' in step:
+                                    instructions.append(step['name'].strip('\n'))
+                                    for substep in step['itemListElement']:
+                                        if 'text' in substep:
+                                            instructions.append(substep['text'].strip('\n'))
+                        elif isinstance(scrapedInstruct[0], str):
+                            instructions = [instruct.strip('\n') for instruct in scrapedInstruct]
+                        else:
+                            print('instructions were not a list or a dict')
+                    elif isinstance(scrapedInstruct, str):
+                        instructions = [word.strip('\n ') for word in
+                                        scrapedInstruct.split('\n') if word]
+                    else:
+                        print('base instructions was not a list or str')
+
+                    info['instructions'] = unescape('\n\n'.join(instructions))
+                else:
+                    info['instructions'] = ''
+
                 path = 'pictures/' + info['name'] + '.jpg'
-                opener = urllib.request.build_opener()
-                opener.addheaders = [('User-agent', 'Mozilla/5.0')]
-                urllib.request.install_opener(opener)
-                urllib.request.urlretrieve(recipe['image'][0], path)
+
+                imagepath = ''
+                if 'image' in recipe:
+                    if isinstance(recipe['image'], str):
+                        imagepath = recipe['image']
+                    elif isinstance(recipe['image'], dict):
+                        if 'url' in recipe['image']:
+                            imagepath = recipe['image']['url']
+                    elif isinstance(recipe['image'], list):
+                        imagepath = recipe['image'][0]
+                    else:
+                        print('imagepath is neither string or list')
+
+                if imagepath:
+                    opener = urllib.request.build_opener()
+                    opener.addheaders = [('User-agent', 'Mozilla/5.0')]
+                    urllib.request.install_opener(opener)
+                    urllib.request.urlretrieve(imagepath, path)
             else:
-                app.pop("Unable to find recipe information, either there isn't one or it wasn't recognized as one.")
+                app.pop("Recipe information not found.")
                 return
 
         app.root.ids.sm.get_screen('AddNew').editRecipe(info)
