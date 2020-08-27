@@ -20,6 +20,7 @@ from kivy.properties import ObjectProperty
 from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
+from validators import url as validate_url
 import datetime
 import urllib.request
 from html import unescape
@@ -27,49 +28,52 @@ from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
 import os.path
+import time
 
-Config.set('input', 'mouse', 'mouse,multitouch_on_demand')
-Config.set('graphics', 'height', '720')
-Config.set('graphics', 'width', '1280')
-Config.set('graphics', 'minimum_width', '1280')
-Config.set('graphics', 'minimum_height', '720')
+Config.set("input", "mouse", "mouse,multitouch_on_demand")
+Config.set("graphics", "height", "720")
+Config.set("graphics", "width", "1280")
+Config.set("graphics", "minimum_width", "1280")
+Config.set("graphics", "minimum_height", "720")
 Config.write()
 
 from kivy.core.window import Window
-#Window.bind(on_cursor_enter=lambda *__: Window.show())
+
+# Window.bind(on_cursor_enter=lambda *__: Window.show())
 
 
 class AddNewRecipe(Screen):
     details = DictProperty()
 
     def addRecipe(self, info):
-        store = JsonStore('recipes.json')
-        store.put(info['name'],
-                  servings=info['servings'],
-                  url=info['url'],
-                  preptime=info['preptime'],
-                  cooktime=info['cooktime'],
-                  totaltime=info['totaltime'],
-                  ingredients=info['ingredients'],
-                  instructions=info['instructions'],
-                  date=info['date'])
+        store = JsonStore("recipes.json")
+        store.put(
+            info["name"],
+            servings=info["servings"],
+            url=info["url"],
+            preptime=info["preptime"],
+            cooktime=info["cooktime"],
+            totaltime=info["totaltime"],
+            ingredients=info["ingredients"],
+            instructions=info["instructions"],
+            date=info["date"],
+        )
         app = App.get_running_app()
         new = RecipeButton(info)
-        app.root.ids.sm.get_screen('ViewRec').buttHolder.add_widget(new)
+        app.root.ids.sm.get_screen("ViewRec").buttHolder.add_widget(new)
 
     def editRecipe(self, info):
-        self.ids.name.text = info['name']
-        self.ids.servings.text = info['servings']
-        self.ids.prep.text = info['preptime']
-        self.ids.cook.text = info['cooktime']
-        self.ids.total.text = info['totaltime']
-        self.ids.ingred.text = info['ingredients']
-        self.ids.instruc.text = info['instructions']
-        self.ids.url.text = info['url']
+        self.ids.name.text = info["name"]
+        self.ids.servings.text = info["servings"]
+        self.ids.prep.text = info["preptime"]
+        self.ids.cook.text = info["cooktime"]
+        self.ids.total.text = info["totaltime"]
+        self.ids.ingred.text = info["ingredients"]
+        self.ids.instruc.text = info["instructions"]
+        self.ids.url.text = info["url"]
 
 
 class RecipeButton(Button):
-
     def __init__(self, info={}, **kwargs):
         super(RecipeButton, self).__init__(**kwargs)
         app = App.get_running_app()
@@ -77,12 +81,12 @@ class RecipeButton(Button):
         self.size_hint_y = None
         self.height = 100
         self.background_color = app.offwhite
-        self.background_normal = ''
-        self.background_down = ''
-        self.ids.buttonLabel.text = self.details['name']
-        self.bind(on_press=app.root.ids.sm.get_screen('ViewSpec').receiveInfo)
+        self.background_normal = ""
+        self.background_down = ""
+        self.ids.buttonLabel.text = self.details["name"]
+        self.bind(on_press=app.root.ids.sm.get_screen("ViewSpec").receiveInfo)
 
-        imagePath = 'pictures/' + self.details['name'] + '.jpg'
+        imagePath = "pictures/" + self.details["name"] + ".jpg"
 
         if os.path.exists(imagePath):
             self.ids.buttonImage.source = imagePath
@@ -94,7 +98,7 @@ class SpinnerOptions(SpinnerOption):
     def __init__(self, **kwargs):
         super(SpinnerOptions, self).__init__(**kwargs)
         app = App.get_running_app()
-        self.background_normal = ''
+        self.background_normal = ""
         self.background_color = app.buttYellow
         self.color = app.black
 
@@ -110,36 +114,38 @@ class ViewRecipes(Screen):
     buttHolder = ObjectProperty()
 
     def generateButtons(self):
+        start = time.time()
         self.buttHolder = self.ids.ScrollGrid
-        store = JsonStore('recipes.json')
+        store = JsonStore("recipes.json")
         info = {}
         for r in store:
             if r:
                 info = store.get(r)
-                info['name'] = r
+                info["name"] = r
                 new = RecipeButton(info)
                 self.buttHolder.add_widget(new)
+        print(f"time took is {time.time() - start}")
 
     def deleteRecipe(self, butt):
-        store = JsonStore('recipes.json')
-        if store.exists(butt.details['name']):
-            store.delete(butt.details['name'])
+        store = JsonStore("recipes.json")
+        if store.exists(butt.details["name"]):
+            store.delete(butt.details["name"])
 
         self.buttHolder.remove_widget(butt)
 
     def sortButtons(self, value):
 
-        key = ''
+        key = ""
         way = False
-        if value == 'Name':
-            key = 'name'
-        elif value == 'Newest':
-            key = 'date'
+        if value == "Name":
+            key = "name"
+        elif value == "Newest":
+            key = "date"
             way = True
-        elif value == 'Oldest':
-            key = 'date'
-        elif value == 'URL Name':
-            key = 'url'
+        elif value == "Oldest":
+            key = "date"
+        elif value == "URL Name":
+            key = "url"
             way = True
 
         if key:
@@ -160,8 +166,10 @@ class ViewRecipes(Screen):
         for button in buttons:
             for word in words:
                 allWordsFound = True
-                if button.details['name'].lower().find(word) == -1 and \
-                   button.details['ingredients'].lower().find(word) == -1:
+                if (
+                    button.details["name"].lower().find(word) == -1
+                    and button.details["ingredients"].lower().find(word) == -1
+                ):
                     allWordsFound = False
                     break
             if allWordsFound:
@@ -186,36 +194,38 @@ class ViewSpecific(Screen):
         info = butt.details
         self.details = dict(info)
         self.theButton = butt
-        
-        name = ''
-        if app.url_validator(info['url']):
-            name = '[u][ref=' + info['name'] + ']' + info['name'] + '[/ref][/u]'
+
+        name = ""
+        if validate_url(info["url"]):
+            name = "[u][ref=" + info["name"] + "]" + info["name"] + "[/ref][/u]"
         else:
-            name = info['name']
+            name = info["name"]
 
         self.ids.labelName.text = name
-        self.ids.labelServings.text = info['servings']
-        self.ids.labelPrep.text = info['preptime']
-        self.ids.labelCook.text = info['cooktime']
-        self.ids.labelTotal.text = info['totaltime']
-        self.ids.labelIngred.text = info['ingredients']
-        self.ids.labelInstruc.text = info['instructions']
+        self.ids.labelServings.text = info["servings"]
+        self.ids.labelPrep.text = info["preptime"]
+        self.ids.labelCook.text = info["cooktime"]
+        self.ids.labelTotal.text = info["totaltime"]
+        self.ids.labelIngred.text = info["ingredients"]
+        self.ids.labelInstruc.text = info["instructions"]
 
-        imagePath = 'pictures/' + info['name'] + '.jpg'
+        imagePath = "pictures/" + info["name"] + ".jpg"
         if os.path.exists(imagePath):
             self.ids.recipeImage.source = imagePath
         else:
             self.ids.recipeImage.source = app.noImage
-        app.root.ids.sm.current = 'ViewSpec'
+        app.root.ids.sm.current = "ViewSpec"
 
     def confirm(self):
-        content = ConfirmPopup(text='Are you sure you want to delete this recipe?')
-        popup = Popup(title='',
-                      separator_height=0,
-                      content=content,
-                      size_hint=(None, None),
-                      size=(400, 150),
-                      auto_dismiss=False)
+        content = ConfirmPopup(text="Are you sure you want to delete this recipe?")
+        popup = Popup(
+            title="",
+            separator_height=0,
+            content=content,
+            size_hint=(None, None),
+            size=(400, 150),
+            auto_dismiss=False,
+        )
         content.ids.yes.bind(on_release=popup.dismiss)
         content.ids.no.bind(on_release=popup.dismiss)
         popup.bind(on_dismiss=partial(self.check, content))
@@ -224,8 +234,8 @@ class ViewSpecific(Screen):
     def check(self, widg, *args):
         app = App.get_running_app()
         if widg.yes:
-            app.root.ids.sm.get_screen('ViewRec').deleteRecipe(self.theButton)
-            app.root.ids.sm.current = 'ViewRec'
+            app.root.ids.sm.get_screen("ViewRec").deleteRecipe(self.theButton)
+            app.root.ids.sm.current = "ViewRec"
 
 
 class ConfirmPopup(GridLayout):
@@ -247,36 +257,40 @@ class RootWidget(BoxLayout):
 
 class ImportRecipe(Screen):
     def parse(self, url, *args):
-
         def handleTime(recipeDict, key):
             if key in recipeDict and recipeDict[key]:
                 if type(recipeDict[key]) is datetime.timedelta:
-                    return app.formatMinutes(recipeDict[key].seconds//60)
+                    return app.formatMinutes(recipeDict[key].seconds // 60)
                 else:
                     return str(recipeDict[key])
             else:
-                return ''
-
+                return ""
         app = App.get_running_app()
 
-        # if not app.url_validator(url):
-        #     app.pop("URL format is invalid, try again.")
-        #     return
+        if not validate_url(url):
+            app.pop("URL format is invalid, try again.")
+            return
 
         info = {}
-        info['url'] = url
+        info["url"] = url
         try:
             recipe = scrape_me(url)
-            info['name'] = recipe.title()
-            info['servings'] = recipe.yields()
-            info['preptime'] = ''
-            info['cooktime'] = ''
-            info['totaltime'] = app.formatMinutes(recipe.total_time())
-            info['ingredients'] = '\n'.join(recipe.ingredients())
-            info['instructions'] = '\n\n'.join([word.strip('\n ') for word in recipe.instructions().split('\n') if word])
-            path = 'pictures/' + recipe.title() + '.jpg'
+            info["name"] = recipe.title()
+            info["servings"] = recipe.yields()
+            info["preptime"] = ""
+            info["cooktime"] = ""
+            info["totaltime"] = app.formatMinutes(recipe.total_time())
+            info["ingredients"] = "\n".join(recipe.ingredients())
+            info["instructions"] = "\n\n".join(
+                [
+                    word.strip("\n ")
+                    for word in recipe.instructions().split("\n")
+                    if word
+                ]
+            )
+            path = "pictures/" + recipe.title() + ".jpg"
             opener = urllib.request.build_opener()
-            opener.addheaders = [('User-agent', 'Mozilla/5.0')]
+            opener.addheaders = [("User-agent", "Mozilla/5.0")]
             urllib.request.install_opener(opener)
             urllib.request.urlretrieve(recipe.image(), path)
 
@@ -285,147 +299,157 @@ class ImportRecipe(Screen):
             recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=True)
             if len(recipe_list):
                 recipe = recipe_list[0]
-                if 'name' not in recipe:
+                if "name" not in recipe:
                     app.pop("Recipe information not found")
                     return
-                info['name'] = unescape(str(recipe['name']))
+                info["name"] = unescape(str(recipe["name"]))
 
-                if 'recipeYield' in recipe:
-                    if isinstance(recipe['recipeYield'], int) or isinstance(recipe['recipeYield'], str):
-                        info['servings'] = str(recipe['recipeYield'])
-                    elif isinstance(recipe['recipeYield'], list):
-                        info['servings'] = str(recipe['recipeYield'][0])
+                if "recipeYield" in recipe:
+                    if isinstance(recipe["recipeYield"], int) or isinstance(
+                        recipe["recipeYield"], str
+                    ):
+                        info["servings"] = str(recipe["recipeYield"])
+                    elif isinstance(recipe["recipeYield"], list):
+                        info["servings"] = str(recipe["recipeYield"][0])
                     else:
-                        info['servings'] = ''
-                        print('recipe yield was neither int, string or list') #better error checking
+                        info["servings"] = ""
+                        print(
+                            "recipe yield was neither int, string or list"
+                        )  # better error checking
                 else:
-                    print('no recipe yield')
-                    info['servings'] = ''
+                    print("no recipe yield")
+                    info["servings"] = ""
 
-                info['preptime'] = handleTime(recipe, 'prepTime')
-                info['cooktime'] = handleTime(recipe, 'cookTime')
-                info['totaltime'] = handleTime(recipe, 'totalTime')
+                info["preptime"] = handleTime(recipe, "prepTime")
+                info["cooktime"] = handleTime(recipe, "cookTime")
+                info["totaltime"] = handleTime(recipe, "totalTime")
 
-                if 'recipeIngredient' in recipe:
-                    if isinstance(recipe['recipeIngredient'], list):
-                        info['ingredients'] = unescape('\n'.join(recipe['recipeIngredient']))
-                    elif isinstance(recipe['recipeIngredient'], str):
-                        info['ingredients'] = unescape(recipe['recipeIngredient'])
+                if "recipeIngredient" in recipe:
+                    if isinstance(recipe["recipeIngredient"], list):
+                        info["ingredients"] = unescape(
+                            "\n".join(recipe["recipeIngredient"])
+                        )
+                    elif isinstance(recipe["recipeIngredient"], str):
+                        info["ingredients"] = unescape(recipe["recipeIngredient"])
                     else:
-                        info['ingredients'] = ''
-                        print('ingredients were neither a str or list')
+                        info["ingredients"] = ""
+                        print("ingredients were neither a str or list")
                 else:
-                    info['ingredients'] = ''
+                    info["ingredients"] = ""
 
-                if 'recipeInstructions' in recipe:
-                    scrapedInstruct = recipe['recipeInstructions']
+                if "recipeInstructions" in recipe:
+                    scrapedInstruct = recipe["recipeInstructions"]
                     instructions = []
                     if isinstance(scrapedInstruct, list):
                         if isinstance(scrapedInstruct[0], dict):
                             for step in scrapedInstruct:
-                                if 'text' in step:
-                                    instructions.append(step['text'].strip('\n'))
-                                elif 'itemListElement' in step:
-                                    instructions.append(step['name'].strip('\n'))
-                                    for substep in step['itemListElement']:
-                                        if 'text' in substep:
-                                            instructions.append(substep['text'].strip('\n'))
+                                if "text" in step:
+                                    instructions.append(step["text"].strip("\n"))
+                                elif "itemListElement" in step:
+                                    instructions.append(step["name"].strip("\n"))
+                                    for substep in step["itemListElement"]:
+                                        if "text" in substep:
+                                            instructions.append(
+                                                substep["text"].strip("\n")
+                                            )
                         elif isinstance(scrapedInstruct[0], str):
-                            instructions = [instruct.strip('\n') for instruct in scrapedInstruct]
+                            instructions = [
+                                instruct.strip("\n") for instruct in scrapedInstruct
+                            ]
                         else:
-                            print('instructions were not a list or a dict')
+                            print("instructions were not a list or a dict")
                     elif isinstance(scrapedInstruct, str):
-                        instructions = [word.strip('\n ') for word in
-                                        scrapedInstruct.split('\n') if word]
+                        instructions = [
+                            word.strip("\n ")
+                            for word in scrapedInstruct.split("\n")
+                            if word
+                        ]
                     else:
-                        print('base instructions was not a list or str')
+                        print("base instructions was not a list or str")
 
-                    info['instructions'] = unescape('\n\n'.join(instructions))
+                    info["instructions"] = unescape("\n\n".join(instructions))
                 else:
-                    info['instructions'] = ''
+                    info["instructions"] = ""
 
-                path = 'pictures/' + info['name'] + '.jpg'
+                path = "pictures/" + info["name"] + ".jpg"
 
-                imagepath = ''
-                if 'image' in recipe:
-                    if isinstance(recipe['image'], str):
-                        imagepath = recipe['image']
-                    elif isinstance(recipe['image'], dict):
-                        if 'url' in recipe['image']:
-                            imagepath = recipe['image']['url']
-                    elif isinstance(recipe['image'], list):
-                        imagepath = recipe['image'][0]
-                        #TODO: add code to verify this is a valid url, if not check next
+                imagepath = ""
+                if "image" in recipe:
+                    if isinstance(recipe["image"], str):
+                        imagepath = recipe["image"]
+                    elif isinstance(recipe["image"], dict):
+                        if "url" in recipe["image"]:
+                            imagepath = recipe["image"]["url"]
+                    elif isinstance(recipe["image"], list):
+                        for i in range(len(recipe["image"])):
+                            if validate_url(recipe["image"][i]):
+                                imagepath = recipe["image"][i]
+                                break
                     else:
-                        print('imagepath is neither string or list')
+                        print("imagepath is neither string or list")
 
                 if imagepath:
                     opener = urllib.request.build_opener()
-                    opener.addheaders = [('User-agent', 'Mozilla/5.0')]
+                    opener.addheaders = [("User-agent", "Mozilla/5.0")]
                     urllib.request.install_opener(opener)
                     urllib.request.urlretrieve(imagepath, path)
             else:
                 app.pop("Recipe information not found.")
                 return
 
-        app.root.ids.sm.get_screen('AddNew').editRecipe(info)
-        app.root.ids.sm.current = 'AddNew'
+        app.root.ids.sm.get_screen("AddNew").editRecipe(info)
+        app.root.ids.sm.current = "AddNew"
 
 
 class VanillaApp(App):
-    offwhite = get_color_from_hex('FCFCFC')
-    black = get_color_from_hex('0A0A0A')
-    blue = get_color_from_hex('718A9C')
-    buttYellow = get_color_from_hex('FFF7D4')
-    noImage = 'graphics/no_image.png'
+    offwhite = get_color_from_hex("FCFCFC")
+    black = get_color_from_hex("0A0A0A")
+    blue = get_color_from_hex("718A9C")
+    buttYellow = get_color_from_hex("FFF7D4")
+    noImage = "graphics/no_image.png"
 
     def build(self):
-        self.icon = 'graphics/vanilla_B3.ico'
+        self.icon = "graphics/vanilla_B3.ico"
 
         return RootWidget()
 
     def on_start(self):
-        self.root.ids.sm.get_screen('ViewRec').generateButtons()
-
-    def url_validator(self, url):
-        return False
-        try:
-            result = urlparse(url)
-            return all([result.scheme, result.netloc, result.path])
-        except Exception:
-            return False
+        self.root.ids.sm.get_screen("ViewRec").generateButtons()
 
     def pop(self, info):
         content = GenericPopup(text=info)
-        popup = Popup(title='',
-                      separator_height=0,
-                      content=content,
-                      size_hint=(None, None),
-                      size=(300, 130),
-                      auto_dismiss=True)
+        popup = Popup(
+            title="",
+            separator_height=0,
+            content=content,
+            size_hint=(None, None),
+            size=(300, 130),
+            auto_dismiss=True,
+        )
         content.ids.ok.bind(on_release=popup.dismiss)
         popup.open()
 
     def formatMinutes(self, minutes):
-        cooktime = ''
+        cooktime = ""
         if minutes > 0:
             hours = minutes // 60
             if hours:
                 if hours > 1:
-                    cooktime += str(hours) + ' hours '
+                    cooktime += str(hours) + " hours "
                 else:
-                    cooktime += str(hours) + ' hour '
+                    cooktime += str(hours) + " hour "
             remainMin = minutes % 60
             if remainMin:
                 if remainMin > 1:
-                    cooktime += str(remainMin) + ' mins'
+                    cooktime += str(remainMin) + " mins"
                 else:
-                    cooktime += str(remainMin) + ' min'
+                    cooktime += str(remainMin) + " min"
 
         return cooktime
 
     def restoreFocus(self, widg, *ignore):
         widg.focus = True
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     VanillaApp().run()
