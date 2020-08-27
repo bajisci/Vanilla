@@ -11,12 +11,14 @@ from kivy.uix.dropdown import DropDown
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.spinner import Spinner, SpinnerOption
 from kivy.graphics import Color
+from kivy.metrics import dp
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
 from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
 from kivy.properties import ObjectProperty
+from kivy.properties import BooleanProperty
 from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
@@ -60,7 +62,10 @@ class AddNewRecipe(Screen):
         )
         app = App.get_running_app()
         new = RecipeButton(info)
-        app.root.ids.sm.get_screen("ViewRec").buttHolder.add_widget(new)
+        viewRec = app.root.ids.sm.get_screen("ViewRec")
+        if not viewRec.hasButt:
+            viewRec.hasButt = True
+        viewRec.buttHolder.add_widget(new)
 
     def editRecipe(self, info):
         self.ids.name.text = info["name"]
@@ -112,18 +117,39 @@ class sortSpinner(Spinner):
 class ViewRecipes(Screen):
     notShownButtons = ListProperty()
     buttHolder = ObjectProperty()
+    norecipes = ObjectProperty()
+    _hasButt = BooleanProperty()
+
+    @property
+    def hasButt(self):
+        return self._hasButt
+
+    @hasButt.setter
+    def hasButt(self, value):
+        if value:  # a button was added, hide default
+            self.norecipes.height = dp(0)
+            self.norecipes.opacity = 0
+        else:  # the last button is deleted
+            self.norecipes.height = Window.height - self.ids.topLayout.height
+            self.norecipes.opacity = 1
+        self._hasButt = value
 
     def generateButtons(self):
         start = time.time()
         self.buttHolder = self.ids.ScrollGrid
+        self.norecipes = self.ids.norecipes
+        self.hasButt = False
         store = JsonStore("recipes.json")
         info = {}
+
         for r in store:
             if r:
                 info = store.get(r)
                 info["name"] = r
                 new = RecipeButton(info)
                 self.buttHolder.add_widget(new)
+                self.hasButt = True
+
         print(f"time took is {time.time() - start}")
 
     def deleteRecipe(self, butt):
@@ -132,6 +158,10 @@ class ViewRecipes(Screen):
             store.delete(butt.details["name"])
 
         self.buttHolder.remove_widget(butt)
+
+        # one child is recipe label, 0 for future proofing
+        if len(self.buttHolder.children) <= 1:
+            self.hasButt = False
 
     def sortButtons(self, value):
 

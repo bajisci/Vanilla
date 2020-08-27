@@ -70,7 +70,7 @@
                 root.ids.sm.current = 'ViewRec'
         WhiteButt:
             id: EnterNewBut
-            text: 'Enter New Recipe'
+            text: 'Add New Recipe'
             on_press:
                 root.ids.sm.current = 'AddNew'
         WhiteButt:
@@ -367,9 +367,9 @@
             pos_hint: {'right': 1.0}
             on_press:
                 root.parse(entered_url.text)
+    
 
 <RecipeButton>:
-    id: rootButt
     BoxLayout:
         pos: self.parent.pos
         size: self.parent.size
@@ -388,9 +388,9 @@
         cols: 1
         id: mainGrid
         BoxLayout:
+            id: topLayout
             size_hint_y: None
             height: 30
-            #width: self.minimum_width
             GenLabel:
                 text: 'Sort by:'
                 size_hint_x: None
@@ -430,10 +430,22 @@
                     else: root.search(searchTxt.text)
         GenScrollView:
             id: ScrollMain
-            height: root.height
+            height: root.height - dp(30)
             GridLayout:
                 id: ScrollGrid
                 height: self.minimum_height
                 cols: 1
                 spacing: 4
                 size_hint_y: None
+                GenLabel:
+                    id: norecipes
+                    text_size: self.size
+                    size_hint_y: None
+                    height: 0
+                    opacity: 0
+                    valign: 'center'
+                    halign: 'center'
+                    text: "No Recipes yet! Click \"Add New Recipe\" or\n \"Import Recipe\" to add one."
+                    font_size: "25sp"
+                    
+                    
