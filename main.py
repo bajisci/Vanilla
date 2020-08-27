@@ -124,7 +124,6 @@ class ViewRecipes(Screen):
     def hasButt(self):
         return self._hasButt
 
-    @hasButt.setter
     def hasButt(self, value):
         if value:  # a button was added, hide default
             self.norecipes.height = dp(0)
