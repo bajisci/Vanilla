@@ -115,7 +115,7 @@ class ViewRecipes(Screen):
         info = {}
         for r in store:
             if r:
-                info = dict(store.get(r))
+                info = store.get(r)
                 info['name'] = r
                 new = RecipeButton(info)
                 self.buttHolder.add_widget(new)
@@ -305,7 +305,7 @@ class ImportRecipe(Screen):
                 info['preptime'] = handleTime(recipe, 'prepTime')
                 info['cooktime'] = handleTime(recipe, 'cookTime')
                 info['totaltime'] = handleTime(recipe, 'totalTime')
-                
+
                 if 'recipeIngredient' in recipe:
                     if isinstance(recipe['recipeIngredient'], list):
                         info['ingredients'] = unescape('\n'.join(recipe['recipeIngredient']))
@@ -355,6 +355,7 @@ class ImportRecipe(Screen):
                             imagepath = recipe['image']['url']
                     elif isinstance(recipe['image'], list):
                         imagepath = recipe['image'][0]
+                        #TODO: add code to verify this is a valid url, if not check next
                     else:
                         print('imagepath is neither string or list')
 
@@ -387,6 +388,7 @@ class VanillaApp(App):
         self.root.ids.sm.get_screen('ViewRec').generateButtons()
 
     def url_validator(self, url):
+        return False
         try:
             result = urlparse(url)
             return all([result.scheme, result.netloc, result.path])
