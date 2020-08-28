@@ -219,10 +219,12 @@ class ViewRecipes(Screen):
                 self.buttHolder.add_widget(button)
 
     def search(self, text):
-        buttons = list(self.buttHolder.children)
+        buttons = self.buttHolder.children[:]
+
         if self.notShownButtons:
             buttons += self.notShownButtons
             self.notShownButtons.clear()
+
         self.buttHolder.clear_widgets()
         words = text.lower().split()
 
