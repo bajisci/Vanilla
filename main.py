@@ -13,6 +13,7 @@ from kivy.uix.spinner import Spinner, SpinnerOption
 from kivy.graphics import Color
 from kivy.metrics import dp
 from kivy.storage.jsonstore import JsonStore
+from kivy.storage.redisstore import RedisStore
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
 from kivy.uix.popup import Popup
@@ -46,6 +47,7 @@ from kivy.core.window import Window
 
 class AddNewRecipe(Screen):
     details = DictProperty()
+    butt = ObjectProperty
 
     def addRecipe(self, info):
         store = JsonStore("recipes.json")
@@ -67,7 +69,9 @@ class AddNewRecipe(Screen):
             viewRec.hasButt = True
         viewRec.buttHolder.add_widget(new)
 
-    def editRecipe(self, info):
+    def editRecipe(self, info, butt):
+        self.butt = butt
+        self.details = dict(info)
         self.ids.name.text = info["name"]
         self.ids.servings.text = info["servings"]
         self.ids.prep.text = info["preptime"]

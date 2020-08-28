@@ -127,7 +127,7 @@
             BoxLayout:
             ImageButt:
                 on_press:
-                    app.root.ids.sm.get_screen('AddNew').editRecipe(root.details)
+                    app.root.ids.sm.get_screen('AddNew').editRecipe(root.details, root.theButton)
                     app.root.ids.sm.current = 'AddNew'
                 Image:
                     pos: self.parent.pos
@@ -301,6 +301,8 @@
             text: "Submit"
             pos_hint: {'right': 1.0}
             on_press:
+                #move this shit to python addRecipe function
+                if 'name' in root.details and name.text != root.details['name']: app.root.ids.sm.get_screen('ViewRec').deleteRecipe(root.butt)
                 root.details['name'] = name.text
                 root.details['servings'] = servings.text
                 root.details['url'] = url.text
@@ -311,6 +313,7 @@
                 root.details['instructions'] = instruc.text
                 root.details['date'] = dt.datetime.now().strftime('%Y/%m/%d %H:%M:%S')
                 root.addRecipe(root.details)
+                root.details.clear()
                 name.text = ""
                 servings.text = ""
                 ingred.text = ""
