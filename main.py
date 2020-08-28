@@ -14,6 +14,7 @@ from kivy.graphics import Color
 from kivy.metrics import dp
 from kivy.storage.jsonstore import JsonStore
 from kivy.storage.redisstore import RedisStore
+from kivy.storage.dictstore import DictStore
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
 from kivy.uix.popup import Popup
@@ -50,7 +51,7 @@ class AddNewRecipe(Screen):
     butt = ObjectProperty
 
     def addRecipe(self, info):
-        store = JsonStore("recipes.json")
+        store = DictStore("recipes.pickle")
         store.put(
             info["name"],
             servings=info["servings"],
@@ -69,7 +70,7 @@ class AddNewRecipe(Screen):
             viewRec.hasButt = True
         viewRec.buttHolder.add_widget(new)
 
-    def editRecipe(self, info, butt):
+    def editRecipe(self, info, butt=None):
         self.butt = butt
         self.details = dict(info)
         self.ids.name.text = info["name"]
@@ -142,7 +143,7 @@ class ViewRecipes(Screen):
         self.buttHolder = self.ids.ScrollGrid
         self.norecipes = self.ids.norecipes
         self.hasButt = False
-        store = JsonStore("recipes.json")
+        store = DictStore("recipes.pickle")
         info = {}
 
         for r in store:
@@ -156,7 +157,7 @@ class ViewRecipes(Screen):
         print(f"time took is {time.time() - start}")
 
     def deleteRecipe(self, butt):
-        store = JsonStore("recipes.json")
+        store = DictStore("recipes.pickle")
         if store.exists(butt.details["name"]):
             store.delete(butt.details["name"])
 
