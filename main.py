@@ -12,8 +12,6 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.spinner import Spinner, SpinnerOption
 from kivy.graphics import Color
 from kivy.metrics import dp
-from kivy.storage.jsonstore import JsonStore
-from kivy.storage.redisstore import RedisStore
 from kivy.storage.dictstore import DictStore
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
@@ -25,7 +23,7 @@ from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
 from validators import url as validate_url
-import datetime
+from datetime import datetime
 import urllib.request
 from html import unescape
 from functools import partial
@@ -50,22 +48,51 @@ class AddNewRecipe(Screen):
     details = DictProperty()
     butt = ObjectProperty
 
-    def addRecipe(self, info):
+    def addRecipe(self):
+        app = App.get_running_app()
+        viewRec = app.root.ids.sm.get_screen("ViewRec")
+
+        if (
+            "name" in self.details
+            and self.ids.name.text != self.details["name"]
+            and self.butt
+        ):
+            viewRec.deleteRecipe(self.butt)
+
+        self.details["name"] = self.ids.name.text
+        self.details["servings"] = self.ids.servings.text
+        self.details["url"] = self.ids.url.text
+        self.details["preptime"] = self.ids.prep.text
+        self.details["cooktime"] = self.ids.cook.text
+        self.details["totaltime"] = self.ids.total.text
+        self.details["ingredients"] = self.ids.ingred.text
+        self.details["instructions"] = self.ids.instruc.text
+        self.details["date"] = datetime.now().strftime("%Y/%m/%d %H:%M:%S")
+
+        self.ids.name.text = ""
+        self.ids.servings.text = ""
+        self.ids.ingred.text = ""
+        self.ids.instruc.text = ""
+        self.ids.prep.text = ""
+        self.ids.cook.text = ""
+        self.ids.url.text = ""
+
         store = DictStore("recipes.pickle")
         store.put(
-            info["name"],
-            servings=info["servings"],
-            url=info["url"],
-            preptime=info["preptime"],
-            cooktime=info["cooktime"],
-            totaltime=info["totaltime"],
-            ingredients=info["ingredients"],
-            instructions=info["instructions"],
-            date=info["date"],
+            self.details["name"],
+            servings=self.details["servings"],
+            url=self.details["url"],
+            preptime=self.details["preptime"],
+            cooktime=self.details["cooktime"],
+            totaltime=self.details["totaltime"],
+            ingredients=self.details["ingredients"],
+            instructions=self.details["instructions"],
+            date=self.details["date"],
         )
-        app = App.get_running_app()
-        new = RecipeButton(info)
-        viewRec = app.root.ids.sm.get_screen("ViewRec")
+
+        new = RecipeButton(self.details)
+        self.details.clear()
+
         if not viewRec.hasButt:
             viewRec.hasButt = True
         viewRec.buttHolder.add_widget(new)
@@ -129,6 +156,7 @@ class ViewRecipes(Screen):
     def hasButt(self):
         return self._hasButt
 
+    @hasButt.setter
     def hasButt(self, value):
         if value:  # a button was added, hide default
             self.norecipes.height = dp(0)
@@ -299,6 +327,7 @@ class ImportRecipe(Screen):
                     return str(recipeDict[key])
             else:
                 return ""
+
         app = App.get_running_app()
 
         if not validate_url(url):

@@ -1,7 +1,6 @@
 #:kivy 1.11
 #:import NoTransition kivy.uix.screenmanager.NoTransition
 #:import wb webbrowser
-#:import dt datetime
 #:import Clock kivy.clock.Clock
 #:import partial functools.partial
 
@@ -301,26 +300,7 @@
             text: "Submit"
             pos_hint: {'right': 1.0}
             on_press:
-                #move this shit to python addRecipe function
-                if 'name' in root.details and name.text != root.details['name']: app.root.ids.sm.get_screen('ViewRec').deleteRecipe(root.butt)
-                root.details['name'] = name.text
-                root.details['servings'] = servings.text
-                root.details['url'] = url.text
-                root.details['preptime'] = prep.text
-                root.details['cooktime'] = cook.text
-                root.details['totaltime'] = total.text
-                root.details['ingredients'] = ingred.text
-                root.details['instructions'] = instruc.text
-                root.details['date'] = dt.datetime.now().strftime('%Y/%m/%d %H:%M:%S')
-                root.addRecipe(root.details)
-                root.details.clear()
-                name.text = ""
-                servings.text = ""
-                ingred.text = ""
-                instruc.text = ""
-                prep.text = ""
-                cook.text = ""
-                url.text = ""
+                root.addRecipe()
                 app.root.ids.sm.current = 'ViewRec'
 
 <ConfirmPopup>:
@@ -435,11 +415,7 @@
             id: ScrollMain
             height: root.height - dp(30)
             GridLayout:
-                id: ScrollGrid
-                height: self.minimum_height
                 cols: 1
-                spacing: 4
-                size_hint_y: None
                 GenLabel:
                     id: norecipes
                     text_size: self.size
@@ -448,7 +424,14 @@
                     opacity: 0
                     valign: 'center'
                     halign: 'center'
-                    text: "No Recipes yet! Click \"Add New Recipe\" or\n \"Import Recipe\" to add one."
+                    text: "No recipes yet! Click \"Add New Recipe\" or\n \"Import Recipe\" to add one."
                     font_size: "25sp"
+                GridLayout:
+                    id: ScrollGrid
+                    height: self.minimum_height
+                    cols: 1
+                    spacing: 4
+                    size_hint_y: None
+                
                     
                     
