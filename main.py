@@ -25,6 +25,7 @@ from kivy.utils import get_color_from_hex
 from validators import url as validate_url
 from datetime import datetime
 import urllib.request
+from urllib.parse import urlparse
 from html import unescape
 from functools import partial
 import scrape_schema_recipe
@@ -116,12 +117,10 @@ class RecipeButton(Button):
         super(RecipeButton, self).__init__(**kwargs)
         app = App.get_running_app()
         self.details = dict(info)
-        self.size_hint_y = None
-        self.height = 100
-        self.background_color = app.offwhite
-        self.background_normal = ""
-        self.background_down = ""
         self.ids.buttonLabel.text = self.details["name"]
+        url = urlparse(self.details["url"])
+        self.ids.webLabel.text = url.netloc.strip("www.")
+        self.ids.recdateLab.text = self.details['date'].split()[:1][0]
         self.bind(on_press=app.root.ids.sm.get_screen("ViewSpec").receiveInfo)
 
         imagePath = "pictures/" + self.details["name"] + ".jpg"
@@ -218,7 +217,6 @@ class ViewRecipes(Screen):
             key = "date"
         elif value == "URL Name":
             key = "url"
-            way = True
 
         if key:
             buttons = self.buttHolder.children[:]
@@ -247,7 +245,6 @@ class ViewRecipes(Screen):
     def restoreButtons(self):
         for button in self.buttHolder.children:
             self.hide_widget(button, False)
-        self.sortButtons(self.ids.sortSpin.text)
 
 
 class ViewSpecific(Screen):
@@ -472,6 +469,7 @@ class VanillaApp(App):
     black = get_color_from_hex("0A0A0A")
     blue = get_color_from_hex("718A9C")
     buttYellow = get_color_from_hex("FFF7D4")
+    grey = get_color_from_hex("707070")
     noImage = "graphics/no_image.png"
 
     def build(self):

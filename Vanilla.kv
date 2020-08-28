@@ -360,6 +360,11 @@
     
 
 <RecipeButton>:
+    height: dp(100)
+    size_hint_y: None
+    background_color: app.offwhite
+    background_normal: ""
+    background_down: ""
     BoxLayout:
         pos: self.parent.pos
         size: self.parent.size
@@ -367,11 +372,28 @@
             id: buttonImage
             size_hint: (.4, 1.0)
             pos_hint: {'top': 1.0}
-        GenLabel:
-            text_size:self.size
-            halign: 'left'
-            valign: 'middle'
-            id: buttonLabel
+        GridLayout:
+            cols: 2
+            rows: 2
+            GenLabel:
+                text_size:self.size
+                halign: 'left'
+                valign: 'middle'
+                id: buttonLabel
+            GenLabel:
+                text_size:self.size
+                halign: 'center'
+                valign: 'middle'
+                color: app.grey
+                id: recdateLab
+            GenLabel:
+                text_size:self.size
+                halign: 'left'
+                valign: 'middle'
+                color: app.grey
+                id: webLabel
+            
+
 
 <ViewRecipes>:
     GridLayout:
