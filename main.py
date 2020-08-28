@@ -167,15 +167,15 @@ class ViewRecipes(Screen):
             self.norecipes.opacity = 1
         self._hasButt = value
 
-    def hide_widget(wid, dohide=True):
-    if hasattr(wid, 'saved_attrs'):
-        if not dohide:
-            wid.height, wid.size_hint_y, wid.opacity, wid.disabled = wid.saved_attrs
-            del wid.saved_attrs
-    elif dohide:
-        wid.saved_attrs = wid.height, wid.size_hint_y, wid.opacity, wid.disabled
-        wid.height, wid.size_hint_y, wid.opacity, wid.disabled = 0, None, 0, True
-    
+    def hide_widget(self, wid, dohide=True):
+        if hasattr(wid, 'saved_attrs'):
+            if not dohide:
+                wid.height, wid.size_hint_y, wid.opacity, wid.disabled = wid.saved_attrs
+                del wid.saved_attrs
+        elif dohide:
+            wid.saved_attrs = wid.height, wid.size_hint_y, wid.opacity, wid.disabled
+            wid.height, wid.size_hint_y, wid.opacity, wid.disabled = 0, None, 0, True
+
     def generateButtons(self):
         start = time.time()
         self.buttHolder = self.ids.ScrollGrid
@@ -228,13 +228,6 @@ class ViewRecipes(Screen):
                 self.buttHolder.add_widget(button)
 
     def search(self, text):
-        buttons = self.buttHolder.children[:]
-
-        if self.notShownButtons:
-            buttons += self.notShownButtons
-            self.notShownButtons.clear()
-
-        self.buttHolder.clear_widgets()
         words = text.lower().split()
 
         for button in self.buttHolder.children:
@@ -252,11 +245,9 @@ class ViewRecipes(Screen):
                 self.hide_widget(button, True)
 
     def restoreButtons(self):
-        if self.notShownButtons:
-            for button in self.notShownButtons:
-                self.buttHolder.add_widget(button)
-            self.sortButtons(self.ids.sortSpin.text)
-            self.notShownButtons.clear()
+        for button in self.buttHolder.children:
+            self.hide_widget(button, False)
+        self.sortButtons(self.ids.sortSpin.text)
 
 
 class ViewSpecific(Screen):
