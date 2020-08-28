@@ -241,10 +241,17 @@
         orientation: 'vertical'
         padding: 10
         BoxLayout:
-            size_hint: (.55, 0.15)
+            size_hint: (.55, 0.4) 
+            Image:
+                id: userImage
+                halign: 'left'
             AddNewPageLabel:
+                size_hint_y: None
+                height: dp(30)
                 text: "Name"
             GrapTxtIn:
+                size_hint_y: None
+                height: dp(30)
                 multiline: False
                 id: name
         BoxLayout:
@@ -416,6 +423,8 @@
             height: root.height - dp(30)
             GridLayout:
                 cols: 1
+                size_hint_y: None
+                height: self.minimum_height
                 GenLabel:
                     id: norecipes
                     text_size: self.size
@@ -432,6 +441,3 @@
                     cols: 1
                     spacing: 4
                     size_hint_y: None
-                
-                    
-                    

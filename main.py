@@ -108,6 +108,7 @@ class AddNewRecipe(Screen):
         self.ids.ingred.text = info["ingredients"]
         self.ids.instruc.text = info["instructions"]
         self.ids.url.text = info["url"]
+        self.ids.userImage.source = "pictures/" + info["name"] + ".jpg"
 
 
 class RecipeButton(Button):
