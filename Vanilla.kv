@@ -100,6 +100,8 @@
         ViewSpecific:
             name: 'ViewSpec'
             manager: 'sm'
+            on_leave:
+                self.ids.labelIngred.clear_widgets()
         ImportRecipe:
             name: 'import'
             manager: 'sm'
@@ -109,6 +111,16 @@
                 root.currentBut.background_color = app.blue
             on_leave:
                 self.ids.entered_url.text = ""
+
+<Ingredient>:
+    text_size: self.size
+    markup: True
+    color: app.black
+    size_hint_y: None
+    height: dp(25)
+    halign: "left"
+    valign: "middle"
+    on_ref_press: self.strike()
 
 <ViewSpecific>:
     GridLayout:
@@ -216,13 +228,11 @@
                         anchor_y: 'top'
                         size_hint_y: None
                         height: max(labelIngred.height, labelInstruc.height)
-                        GenLabel:
+                        GridLayout:
+                            cols: 1
                             id: labelIngred
-                            text_size: self.width, None
-                            size_hint: (0.7, None)
-                            height: labelIngred.texture_size[1]
-                            halign: 'left'
-                            valign: 'top'
+                            size_hint_y: None
+                            height: self.minimum_height
                     AnchorLayout:
                         anchor_x: 'left'
                         anchor_y: 'top'

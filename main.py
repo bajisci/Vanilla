@@ -66,7 +66,7 @@ class AddNewRecipe(Screen):
         self.details["preptime"] = self.ids.prep.text
         self.details["cooktime"] = self.ids.cook.text
         self.details["totaltime"] = self.ids.total.text
-        self.details["ingredients"] = self.ids.ingred.text
+        self.details["ingredients"] = self.ids.ingred.text.split("\n")
         self.details["instructions"] = self.ids.instruc.text
         self.details["date"] = datetime.now().strftime("%Y/%m/%d %H:%M:%S")
 
@@ -106,7 +106,7 @@ class AddNewRecipe(Screen):
         self.ids.prep.text = info["preptime"]
         self.ids.cook.text = info["cooktime"]
         self.ids.total.text = info["totaltime"]
-        self.ids.ingred.text = info["ingredients"]
+        self.ids.ingred.text = "\n".join(info["ingredients"])
         self.ids.instruc.text = info["instructions"]
         self.ids.url.text = info["url"]
         self.ids.userImage.source = "pictures/" + info["name"] + ".jpg"
@@ -247,6 +247,15 @@ class ViewRecipes(Screen):
             self.hide_widget(button, False)
 
 
+class Ingredient(Label):
+    def strike(self):
+        self.strikethrough = not self.strikethrough
+        if self.strikethrough:
+            self.color = VanillaApp.grey
+        else:
+            self.color = VanillaApp.black
+
+
 class ViewSpecific(Screen):
     details = DictProperty()
     theButton = ObjectProperty()
@@ -268,7 +277,13 @@ class ViewSpecific(Screen):
         self.ids.labelPrep.text = info["preptime"]
         self.ids.labelCook.text = info["cooktime"]
         self.ids.labelTotal.text = info["totaltime"]
-        self.ids.labelIngred.text = info["ingredients"]
+
+        for i in range(len(info["ingredients"])):
+            new = Ingredient()
+            new.text = f"[ref={i}]" + info["ingredients"][i] + "[/ref]"
+            self.ids.labelIngred.add_widget(new)
+
+        #self.ids.labelIngred.text = info["ingredients"]
         self.ids.labelInstruc.text = info["instructions"]
 
         imagePath = "pictures/" + info["name"] + ".jpg"
@@ -343,7 +358,7 @@ class ImportRecipe(Screen):
             info["preptime"] = ""
             info["cooktime"] = ""
             info["totaltime"] = app.formatMinutes(recipe.total_time())
-            info["ingredients"] = "\n".join(recipe.ingredients())
+            info["ingredients"] = recipe.ingredients()
             info["instructions"] = "\n\n".join(
                 [
                     word.strip("\n ")
@@ -389,11 +404,9 @@ class ImportRecipe(Screen):
 
                 if "recipeIngredient" in recipe:
                     if isinstance(recipe["recipeIngredient"], list):
-                        info["ingredients"] = unescape(
-                            "\n".join(recipe["recipeIngredient"])
-                        )
-                    elif isinstance(recipe["recipeIngredient"], str):
                         info["ingredients"] = unescape(recipe["recipeIngredient"])
+                    elif isinstance(recipe["recipeIngredient"], str):
+                        info["ingredients"] = unescape(recipe["recipeIngredient"]).split("\n")
                     else:
                         info["ingredients"] = ""
                         print("ingredients were neither a str or list")
