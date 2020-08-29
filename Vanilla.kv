@@ -215,10 +215,19 @@
                     id: IngredInstructlayout
                     height: self.minimum_height
                     size_hint_y: None
-                    BoldedLabel:
+                    GridLayout:
+                        rows:1
                         size_hint: (0.7, None)
                         height: 50
-                        text: 'Ingredients'
+                        BoldedLabel:
+                            size_hint: (0.7, 1.0)
+                            text: 'Ingredients'
+                        BoldedLabel:
+                            size_hint: (1.0, 1.0)
+                            color: app.blue
+                            text: "[ref=scale]Scale & Convert[/ref]"
+                            markup: True
+                            on_ref_press: root.scaleconvert()
                     BoldedLabel:
                         size_hint: (1, None)
                         height: 50

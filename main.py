@@ -18,11 +18,14 @@ from kivy.config import Config
 from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
 from kivy.properties import ObjectProperty
+from kivy.properties import NumericProperty
 from kivy.properties import BooleanProperty
 from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
 from validators import url as validate_url
+from quantulum3.parser import parse as unitParse
+from pint import UnitRegistry
 from datetime import datetime
 import urllib.request
 from urllib.parse import urlparse
@@ -248,6 +251,19 @@ class ViewRecipes(Screen):
 
 
 class Ingredient(Label):
+
+    def __init__(self, text="", **kwargs):
+        super(Ingredient, self).__init__(**kwargs)
+        self.quantity = unitParse(text)
+        self.ingredient = text
+        self.text = f"[ref=ingred]{self.ingredient}[/ref]"
+    
+    def updateUnit(self):
+        pass
+
+    def updateAmount(self):
+        pass
+
     def strike(self):
         self.strikethrough = not self.strikethrough
         if self.strikethrough:
@@ -278,12 +294,10 @@ class ViewSpecific(Screen):
         self.ids.labelCook.text = info["cooktime"]
         self.ids.labelTotal.text = info["totaltime"]
 
-        for i in range(len(info["ingredients"])):
-            new = Ingredient()
-            new.text = f"[ref={i}]" + info["ingredients"][i] + "[/ref]"
+        for ingred in info["ingredients"]:
+            new = Ingredient(ingred)
             self.ids.labelIngred.add_widget(new)
 
-        #self.ids.labelIngred.text = info["ingredients"]
         self.ids.labelInstruc.text = info["instructions"]
 
         imagePath = "pictures/" + info["name"] + ".jpg"
@@ -292,6 +306,9 @@ class ViewSpecific(Screen):
         else:
             self.ids.recipeImage.source = app.noImage
         app.root.ids.sm.current = "ViewSpec"
+
+    def scaleconvert(self):
+        pass
 
     def confirm(self):
         content = ConfirmPopup(text="Are you sure you want to delete this recipe?")
@@ -484,6 +501,7 @@ class VanillaApp(App):
     buttYellow = get_color_from_hex("FFF7D4")
     grey = get_color_from_hex("707070")
     noImage = "graphics/no_image.png"
+    ureg = UnitRegistry()
 
     def build(self):
         self.icon = "graphics/vanilla_B3.ico"
