@@ -25,9 +25,12 @@ from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
 from validators import url as validate_url
 from quantulum3.parser import parse as unitParse
-from pint import UnitRegistry
+from quantulum3.classes import Quantity
+#from quantulum3 import Quantity, parser.parse as unitParse
+from pint import UnitRegistry, Quantity
 from datetime import datetime
 import urllib.request
+import copy
 from urllib.parse import urlparse
 from html import unescape
 from functools import partial
@@ -252,12 +255,31 @@ class ViewRecipes(Screen):
 
 class Ingredient(Label):
 
-    def __init__(self, text="", **kwargs):
+    def __init__(self, unit, servings, text="", **kwargs):
         super(Ingredient, self).__init__(**kwargs)
-        self.quantity = unitParse(text)
-        self.ingredient = text
-        self.text = f"[ref=ingred]{self.ingredient}[/ref]"
-    
+        app = App.get_running_app()
+        ViewSpec = app.root.ids.sm.get_screen("ViewSpec")
+        self.origIngredient = text
+
+        start = time.time()
+        quantities = unitParse(text)
+        self.quant = copy.deepcopy(quantities[0])
+        self.quant, converted = ViewSpec.convertUnits(self.quant)
+        print(f"time took for quant is {time.time() - start}")
+        
+        try:
+            self.noUnitIngred = text[self.quant.span[1]:]
+        except AttributeError:
+            self.noUnitIngred = self.origIngredient
+        if converted:
+            if self.quant.value % 1 == 0:
+                value = int(self.quant.value)
+            else:
+                value = round(self.quant.value, 2)
+            self.text = f"[ref=ingred]{value} {self.quant.unit.name}{self.noUnitIngred}[/ref]"
+        else:
+            self.text = f"[ref=ingred]{self.origIngredient}[/ref]"
+
     def updateUnit(self):
         pass
 
@@ -275,6 +297,51 @@ class Ingredient(Label):
 class ViewSpecific(Screen):
     details = DictProperty()
     theButton = ObjectProperty()
+    servings = NumericProperty()
+    unit = StringProperty("metric")
+    toMetric = DictProperty()
+    toImperial = DictProperty()
+
+    def __init__(self, **kwargs):
+        super(ViewSpecific, self).__init__(**kwargs)
+        # Volume to metric
+        self.toMetric["teaspoon"] = (4.92892159, "milliliter")
+        self.toMetric["tablespoon"] = (14.7867648, "milliliter")
+        self.toMetric["fluid ounce"] = (29.5735, "milliliter")
+        self.toMetric["cup"] = (236.588, "milliliter")
+        self.toMetric["pint"] = (473.176, "milliliter")
+        self.toMetric["quart"] = (0.946353, "liter")
+        self.toMetric["gallon"] = (3.78541, "liter")
+
+        # weight to metric
+        self.toMetric["ounce"] = (28.34952, "gram")
+        self.toMetric["pound-mass"] = (0.453592, "kilogram")
+
+        # volume to US imperial
+        self.toImperial["milliliter"] = (0.067628, "tablespoon")
+        self.toImperial["liter"] = (1.05669, "quart")
+
+        # weight to US imperial
+        self.toImperial["gram"] = (0.03527396195, "ounce")
+        self.toImperial["kilogram"] = (2.20462262185, "pound")
+
+    def convertUnits(self, quant):
+        if (
+            quant.unit.name == "dimensionless" or
+            (self.unit == "US" and quant.unit.name in self.toMetric) or
+            (self.unit == "metric" and quant.unit.name in self.toImperial)
+        ):
+            return quant, False  # just return if no unit or matching unit
+        elif self.unit == "metric" and quant.unit.name in self.toMetric:
+            multiplier, newunit = self.toMetric[quant.unit.name]
+            quant.unit.name = newunit
+            quant.value *= multiplier
+        elif self.unit == "US" and quant.unit.name in self.toImperial:
+            multiplier, newunit = self.Imperial[quant.unit.name]
+            quant.unit.name = newunit
+            quant.value *= multiplier
+
+        return quant, True
 
     def receiveInfo(self, butt):
         app = App.get_running_app()
@@ -295,7 +362,7 @@ class ViewSpecific(Screen):
         self.ids.labelTotal.text = info["totaltime"]
 
         for ingred in info["ingredients"]:
-            new = Ingredient(ingred)
+            new = Ingredient(self.unit, self.servings, ingred)
             self.ids.labelIngred.add_widget(new)
 
         self.ids.labelInstruc.text = info["instructions"]
@@ -307,7 +374,7 @@ class ViewSpecific(Screen):
             self.ids.recipeImage.source = app.noImage
         app.root.ids.sm.current = "ViewSpec"
 
-    def scaleconvert(self):
+    def scaleconvertMenu(self):
         pass
 
     def confirm(self):
