@@ -359,21 +359,17 @@ class ViewSpecific(Screen):
     def convertUnits(self, quant):
         value = 0
         newunit = ""
-        if (
-            quant.unit.name == "dimensionless" or
-            (self.unit == "US" and quant.unit.name in self.toMetric) or
-            (self.unit == "Metric" and quant.unit.name in self.toImperial) or
-            self.unit == "Default"
-        ):
-            return value, newunit, False  # just return if no unit or matching unit
-        elif self.unit == "Metric" and quant.unit.name in self.toMetric:
+        converted = False
+        if self.unit == "Metric" and quant.unit.name in self.toMetric:
             multiplier, newunit = self.toMetric[quant.unit.name]
             value = quant.value * multiplier
+            converted = True
         elif self.unit == "US" and quant.unit.name in self.toImperial:
             multiplier, newunit = self.toImperial[quant.unit.name]
             value = quant.value * multiplier
+            converted = True
 
-        return value, newunit, True
+        return value, newunit, converted
 
     def convertIngreds(self, butt):
         if butt.text == self.unit:
