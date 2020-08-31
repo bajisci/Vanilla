@@ -25,12 +25,8 @@ from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
 from validators import url as validate_url
 from quantulum3.parser import parse as unitParse
-from quantulum3.classes import Quantity
-#from quantulum3 import Quantity, parser.parse as unitParse
-from pint import UnitRegistry, Quantity
 from datetime import datetime, timedelta
 import urllib.request
-import copy
 from urllib.parse import urlparse
 from html import unescape
 from functools import partial
@@ -38,6 +34,7 @@ import scrape_schema_recipe
 from recipe_scrapers import scrape_me
 import os.path
 import time
+from utils import Schema, MeasSys, Convert, Screens
 
 Config.set("input", "mouse", "mouse,multitouch_on_demand")
 Config.set("graphics", "height", "720")
@@ -60,21 +57,21 @@ class AddNewRecipe(Screen):
         viewRec = app.root.ids.sm.get_screen("ViewRec")
 
         if (
-            "name" in self.details
-            and self.ids.name.text != self.details["name"]
+            Schema.name in self.details
+            and self.ids.name.text != self.details[Schema.name]
             and self.butt
         ):
             viewRec.deleteRecipe(self.butt)
 
-        self.details["name"] = self.ids.name.text
-        self.details["servings"] = self.ids.servings.text
-        self.details["url"] = self.ids.url.text
-        self.details["preptime"] = self.ids.prep.text
-        self.details["cooktime"] = self.ids.cook.text
-        self.details["totaltime"] = self.ids.total.text
-        self.details["ingredients"] = self.ids.ingred.text.split("\n")
-        self.details["instructions"] = self.ids.instruc.text
-        self.details["date"] = datetime.now().strftime("%Y/%m/%d %H:%M:%S")
+        self.details[Schema.name] = self.ids.name.text
+        self.details[Schema.servings] = self.ids.servings.text
+        self.details[Schema.url] = self.ids.url.text
+        self.details[Schema.prep] = self.ids.prep.text
+        self.details[Schema.cook] = self.ids.cook.text
+        self.details[Schema.total] = self.ids.total.text
+        self.details[Schema.ingred] = self.ids.ingred.text.split("\n")
+        self.details[Schema.instruct] = self.ids.instruc.text
+        self.details[Schema.date] = datetime.now().strftime("%Y/%m/%d %H:%M:%S")
 
         self.ids.name.text = ""
         self.ids.servings.text = ""
@@ -86,15 +83,15 @@ class AddNewRecipe(Screen):
 
         store = DictStore("recipes.pickle")
         store.put(
-            self.details["name"],
-            servings=self.details["servings"],
-            url=self.details["url"],
-            preptime=self.details["preptime"],
-            cooktime=self.details["cooktime"],
-            totaltime=self.details["totaltime"],
-            ingredients=self.details["ingredients"],
-            instructions=self.details["instructions"],
-            date=self.details["date"],
+            self.details[Schema.name],
+            recipeYield=self.details[Schema.servings],
+            url=self.details[Schema.url],
+            prepTime=self.details[Schema.prep],
+            cookTime=self.details[Schema.cook],
+            totalTime=self.details[Schema.total],
+            recipeIngredient=self.details[Schema.ingred],
+            recipeInstructions=self.details[Schema.instruct],
+            date=self.details[Schema.date],
         )
 
         new = RecipeButton(self.details)
@@ -107,15 +104,15 @@ class AddNewRecipe(Screen):
     def editRecipe(self, info, butt=None):
         self.butt = butt
         self.details = dict(info)
-        self.ids.name.text = info["name"]
-        self.ids.servings.text = info["servings"]
-        self.ids.prep.text = info["preptime"]
-        self.ids.cook.text = info["cooktime"]
-        self.ids.total.text = info["totaltime"]
-        self.ids.ingred.text = "\n".join(info["ingredients"])
-        self.ids.instruc.text = info["instructions"]
-        self.ids.url.text = info["url"]
-        self.ids.userImage.source = "pictures/" + info["name"] + ".jpg"
+        self.ids.name.text = info[Schema.name]
+        self.ids.servings.text = info[Schema.servings]
+        self.ids.prep.text = info[Schema.prep]
+        self.ids.cook.text = info[Schema.cook]
+        self.ids.total.text = info[Schema.total]
+        self.ids.ingred.text = "\n".join(info[Schema.ingred])
+        self.ids.instruc.text = info[Schema.instruct]
+        self.ids.url.text = info[Schema.url]
+        self.ids.userImage.source = "pictures/" + info[Schema.name] + ".jpg"
 
 
 class RecipeButton(Button):
@@ -123,13 +120,13 @@ class RecipeButton(Button):
         super(RecipeButton, self).__init__(**kwargs)
         app = App.get_running_app()
         self.details = dict(info)
-        self.ids.buttonLabel.text = self.details["name"]
-        url = urlparse(self.details["url"])
+        self.ids.buttonLabel.text = self.details[Schema.name]
+        url = urlparse(self.details[Schema.url])
         self.ids.webLabel.text = url.netloc.strip("www.")
         self.ids.recdateLab.text = self.details['date'].split()[:1][0]
         self.bind(on_press=app.root.ids.sm.get_screen("ViewSpec").receiveInfo)
 
-        imagePath = "pictures/" + self.details["name"] + ".jpg"
+        imagePath = "pictures/" + self.details[Schema.name] + ".jpg"
 
         if os.path.exists(imagePath):
             self.ids.buttonImage.source = imagePath
@@ -192,7 +189,7 @@ class ViewRecipes(Screen):
         for r in store:
             if r:
                 info = store.get(r)
-                info["name"] = r
+                info[Schema.name] = r
                 new = RecipeButton(info)
                 self.buttHolder.add_widget(new)
                 self.hasButt = True
@@ -201,8 +198,8 @@ class ViewRecipes(Screen):
 
     def deleteRecipe(self, butt):
         store = DictStore("recipes.pickle")
-        if store.exists(butt.details["name"]):
-            store.delete(butt.details["name"])
+        if store.exists(butt.details[Schema.name]):
+            store.delete(butt.details[Schema.name])
 
         self.buttHolder.remove_widget(butt)
 
@@ -214,15 +211,15 @@ class ViewRecipes(Screen):
 
         key = ""
         way = False
-        if value == "Name":
-            key = "name"
+        if value == Schema.name:
+            key = Schema.name
         elif value == "Newest":
-            key = "date"
+            key = Schema.date
             way = True
         elif value == "Oldest":
-            key = "date"
+            key = Schema.date
         elif value == "URL Name":
-            key = "url"
+            key = Schema.url
 
         if key:
             buttons = self.buttHolder.children[:]
@@ -238,8 +235,8 @@ class ViewRecipes(Screen):
             for word in words:
                 allWordsFound = True
                 if (
-                    button.details["name"].lower().find(word) == -1
-                    and button.details["ingredients"].lower().find(word) == -1
+                    button.details[Schema.name].lower().find(word) == -1
+                    and button.details[Schema.ingred].lower().find(word) == -1
                 ):
                     allWordsFound = False
                     break
@@ -259,7 +256,11 @@ class Ingredient(Label):
         super(Ingredient, self).__init__(**kwargs)
         self.origIngredient = text
         quantities = unitParse(text)
-        self.quant = copy.deepcopy(quantities[0])
+        try:
+            self.quant = quantities[0]
+        except IndexError:
+            self.quant = None
+
         try:
             self.noUnitIngred = text[self.quant.span[1]:]
         except AttributeError:
@@ -297,40 +298,7 @@ class ViewSpecific(Screen):
     details = DictProperty()
     theButton = ObjectProperty()
     servings = NumericProperty()
-    _unit = StringProperty("Default")
-    toMetric = DictProperty()
-    toImperial = DictProperty()
-
-    def __init__(self, **kwargs):
-        super(ViewSpecific, self).__init__(**kwargs)
-        # Volume to metric
-        self.toMetric["teaspoon"] = (4.92892159, "ml")
-        self.toMetric["tablespoon"] = (14.7867648, "ml")
-        self.toMetric["tbsp"] = (14.7867648, "ml")
-        self.toMetric["fluid ounce"] = (29.5735, "ml")
-        self.toMetric["cup"] = (236.588, "ml")
-        self.toMetric["pint"] = (473.176, "ml")
-        self.toMetric["quart"] = (0.946353, "l")
-        self.toMetric["qt"] = (0.946353, "l")
-        self.toMetric["gallon"] = (3.78541, "l")
-
-        # weight to metric
-        self.toMetric["ounce"] = (28.34952, "g")
-        self.toMetric["oz"] = (28.34952, "g")
-        self.toMetric["pound-mass"] = (0.453592, "kg")
-        self.toMetric["lb"] = (0.453592, "kg")
-
-        # volume to US imperial
-        self.toImperial["milliliter"] = (0.067628, "tbsp")
-        self.toImperial["ml"] = (0.067628, "tbsp")
-        self.toImperial["liter"] = (1.05669, "qt")
-        self.toImperial["l"] = (1.05669, "qt")
-
-        # weight to US imperial
-        self.toImperial["gram"] = (0.03527396195, "oz")
-        self.toImperial["g"] = (0.03527396195, "oz")
-        self.toImperial["kilogram"] = (2.20462262185, "lb")
-        self.toImperial["kg"] = (2.20462262185, "lb")
+    _unit = StringProperty(MeasSys.default)        
 
     @property
     def unit(self):
@@ -345,27 +313,29 @@ class ViewSpecific(Screen):
         self.ids.us.color = app.grey
         self.ids.metric.background_color = app.offwhite
         self.ids.metric.color = app.grey
-        if value == "US":
+
+        if value == MeasSys.US:
             self.ids.us.background_color = app.blue
             self.ids.us.color = app.black
-        elif value == "Default":
+        elif value == MeasSys.default:
             self.ids.default.background_color = app.blue
             self.ids.default.color = app.black
-        elif value == "Metric":
+        elif value == MeasSys.metric:
             self.ids.metric.background_color = app.blue
             self.ids.metric.color = app.black
+
         self._unit = value
 
     def convertUnits(self, quant):
         value = 0
         newunit = ""
         converted = False
-        if self.unit == "Metric" and quant.unit.name in self.toMetric:
-            multiplier, newunit = self.toMetric[quant.unit.name]
+        if quant and self.unit == MeasSys.metric and quant.unit.name in Convert.toMetric:
+            multiplier, newunit = Convert.toMetric[quant.unit.name]
             value = quant.value * multiplier
             converted = True
-        elif self.unit == "US" and quant.unit.name in self.toImperial:
-            multiplier, newunit = self.toImperial[quant.unit.name]
+        elif quant and self.unit == MeasSys.US and quant.unit.name in Convert.toImperial:
+            multiplier, newunit = Convert.toImperial[quant.unit.name]
             value = quant.value * multiplier
             converted = True
 
@@ -387,24 +357,24 @@ class ViewSpecific(Screen):
         self.theButton = butt
 
         name = ""
-        if validate_url(info["url"]):
-            name = "[u][ref=" + info["name"] + "]" + info["name"] + "[/ref][/u]"
+        if validate_url(info[Schema.url]):
+            name = "[u][ref=" + info[Schema.name] + "]" + info[Schema.name] + "[/ref][/u]"
         else:
-            name = info["name"]
+            name = info[Schema.name]
 
         self.ids.labelName.text = name
-        self.ids.labelServings.text = info["servings"]
-        self.ids.labelPrep.text = info["preptime"]
-        self.ids.labelCook.text = info["cooktime"]
-        self.ids.labelTotal.text = info["totaltime"]
+        self.ids.labelServings.text = info[Schema.servings]
+        self.ids.labelPrep.text = info[Schema.prep]
+        self.ids.labelCook.text = info[Schema.cook]
+        self.ids.labelTotal.text = info[Schema.total]
 
-        for ingred in info["ingredients"]:
+        for ingred in info[Schema.ingred]:
             new = Ingredient(self.unit, self.servings, ingred)
             self.ids.labelIngred.add_widget(new)
 
-        self.ids.labelInstruc.text = info["instructions"]
+        self.ids.labelInstruc.text = info[Schema.instruct]
 
-        imagePath = "pictures/" + info["name"] + ".jpg"
+        imagePath = "pictures/" + info[Schema.name] + ".jpg"
         if os.path.exists(imagePath):
             self.ids.recipeImage.source = imagePath
         else:
@@ -468,16 +438,16 @@ class ImportRecipe(Screen):
             return
 
         info = {}
-        info["url"] = url
+        info[Schema.url] = url
         try:
             recipe = scrape_me(url)
-            info["name"] = recipe.title()
-            info["servings"] = recipe.yields()
-            info["preptime"] = ""
-            info["cooktime"] = ""
-            info["totaltime"] = app.formatMinutes(recipe.total_time())
-            info["ingredients"] = recipe.ingredients()
-            info["instructions"] = "\n\n".join(
+            info[Schema.name] = recipe.title()
+            info[Schema.servings] = recipe.yields()
+            info[Schema.prep] = ""
+            info[Schema.cook] = ""
+            info[Schema.total] = app.formatMinutes(recipe.total_time())
+            info[Schema.ingred] = recipe.ingredients()
+            info[Schema.instruct] = "\n\n".join(
                 [
                     word.strip("\n ")
                     for word in recipe.instructions().split("\n")
@@ -495,41 +465,41 @@ class ImportRecipe(Screen):
             recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=True)
             if len(recipe_list):
                 recipe = recipe_list[0]
-                if "name" not in recipe:
+                if Schema.name not in recipe:
                     app.pop("Recipe information not found")
                     return
-                info["name"] = unescape(str(recipe["name"]))
+                info[Schema.name] = unescape(str(recipe[Schema.name]))
 
-                if "recipeYield" in recipe:
-                    if isinstance(recipe["recipeYield"], int) or isinstance(
-                        recipe["recipeYield"], str
+                if Schema.servings in recipe:
+                    if isinstance(recipe[Schema.servings], int) or isinstance(
+                        recipe[Schema.servings], str
                     ):
-                        info["servings"] = str(recipe["recipeYield"])
-                    elif isinstance(recipe["recipeYield"], list):
-                        info["servings"] = str(recipe["recipeYield"][0])
+                        info[Schema.servings] = str(recipe[Schema.servings])
+                    elif isinstance(recipe[Schema.servings], list):
+                        info[Schema.servings] = str(recipe[Schema.servings][0])
                     else:
-                        info["servings"] = ""
+                        info[Schema.servings] = ""
                         print(
                             "recipe yield was neither int, string or list"
                         )  # better error checking
                 else:
                     print("no recipe yield")
-                    info["servings"] = ""
+                    info[Schema.servings] = ""
 
-                info["preptime"] = handleTime(recipe, "prepTime")
-                info["cooktime"] = handleTime(recipe, "cookTime")
-                info["totaltime"] = handleTime(recipe, "totalTime")
+                info[Schema.prep] = handleTime(recipe, Schema.prep)
+                info[Schema.cook] = handleTime(recipe, Schema.cook)
+                info[Schema.total] = handleTime(recipe, Schema.total)
 
-                if "recipeIngredient" in recipe:
-                    if isinstance(recipe["recipeIngredient"], list):
-                        info["ingredients"] = unescape(recipe["recipeIngredient"])
-                    elif isinstance(recipe["recipeIngredient"], str):
-                        info["ingredients"] = unescape(recipe["recipeIngredient"]).split("\n")
+                if Schema.ingred in recipe:
+                    if isinstance(recipe[Schema.ingred], list):
+                        info[Schema.ingred] = unescape(recipe[Schema.ingred])
+                    elif isinstance(recipe[Schema.ingred], str):
+                        info[Schema.ingred] = unescape(recipe[Schema.ingred]).split("\n")
                     else:
-                        info["ingredients"] = ""
+                        info[Schema.ingred] = ""
                         print("ingredients were neither a str or list")
                 else:
-                    info["ingredients"] = ""
+                    info[Schema.ingred] = ""
 
                 if "recipeInstructions" in recipe:
                     scrapedInstruct = recipe["recipeInstructions"]
@@ -540,7 +510,7 @@ class ImportRecipe(Screen):
                                 if "text" in step:
                                     instructions.append(step["text"].strip("\n"))
                                 elif "itemListElement" in step:
-                                    instructions.append(step["name"].strip("\n"))
+                                    instructions.append(step[Schema.name].strip("\n"))
                                     for substep in step["itemListElement"]:
                                         if "text" in substep:
                                             instructions.append(
@@ -561,23 +531,23 @@ class ImportRecipe(Screen):
                     else:
                         print("base instructions was not a list or str")
 
-                    info["instructions"] = unescape("\n\n".join(instructions))
+                    info[Schema.instruct] = unescape("\n\n".join(instructions))
                 else:
-                    info["instructions"] = ""
+                    info[Schema.instruct] = ""
 
-                path = "pictures/" + info["name"] + ".jpg"
+                path = "pictures/" + info[Schema.name] + ".jpg"
 
                 imagepath = ""
-                if "image" in recipe:
-                    if isinstance(recipe["image"], str):
-                        imagepath = recipe["image"]
-                    elif isinstance(recipe["image"], dict):
-                        if "url" in recipe["image"]:
-                            imagepath = recipe["image"]["url"]
-                    elif isinstance(recipe["image"], list):
-                        for i in range(len(recipe["image"])):
-                            if validate_url(recipe["image"][i]):
-                                imagepath = recipe["image"][i]
+                if Schema.image in recipe:
+                    if isinstance(recipe[Schema.image], str):
+                        imagepath = recipe[Schema.image]
+                    elif isinstance(recipe[Schema.image], dict):
+                        if Schema.url in recipe[Schema.image]:
+                            imagepath = recipe[Schema.image][Schema.url]
+                    elif isinstance(recipe[Schema.image], list):
+                        for i in range(len(recipe[Schema.image])):
+                            if validate_url(recipe[Schema.image][i]):
+                                imagepath = recipe[Schema.image][i]
                                 break
                     else:
                         print("imagepath is neither string or list")
@@ -602,7 +572,6 @@ class VanillaApp(App):
     buttYellow = get_color_from_hex("FFF7D4")
     grey = get_color_from_hex("707070")
     noImage = "graphics/no_image.png"
-    ureg = UnitRegistry()
 
     def build(self):
         self.icon = "graphics/vanilla_B3.ico"

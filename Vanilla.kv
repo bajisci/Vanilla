@@ -3,6 +3,8 @@
 #:import wb webbrowser
 #:import Clock kivy.clock.Clock
 #:import partial functools.partial
+#:import Screens utils.Screens
+#:import MeasSys utils.MeasSys
 
 <GenScrollView@ScrollView>:
     bar_width: 11
@@ -72,24 +74,24 @@
             text: 'View Recipes'
             background_color: app.blue
             on_press:
-                root.ids.sm.current = 'ViewRec'
+                root.ids.sm.current = Screens.ViewRecipes
         YellowButt:
             id: EnterNewBut
             text: 'Add New Recipe'
             on_press:
-                root.ids.sm.current = 'AddNew'
+                root.ids.sm.current = Screens.AddNew
         YellowButt:
             id: ImportBut
             text: 'Import Recipe'
             on_press:
-                root.ids.sm.current = 'import'
+                root.ids.sm.current = Screens.Import
     ScreenManager:
         id: sm
         size_hint_y: None
         height: root.height
         transition: NoTransition()
         ViewRecipes:
-            name: 'ViewRec'
+            name: Screens.ViewRecipes
             manager: 'sm'
             on_pre_enter:
                 root.currentBut.background_color = app.buttYellow
@@ -97,20 +99,20 @@
                 root.currentBut.background_color = app.blue
                 self.sortButtons(self.ids.sortSpin.text)
         AddNewRecipe:
-            name: 'AddNew'
+            name: Screens.AddNew
             manager: 'sm'
             on_pre_enter:
                 root.currentBut.background_color = app.buttYellow
                 root.currentBut = EnterNewBut
                 root.currentBut.background_color = app.blue
         ViewSpecific:
-            name: 'ViewSpec'
+            name: Screens.ViewSpecific
             manager: 'sm'
             on_leave:
                 self.ids.labelIngred.clear_widgets()
-                self.unit = "Default"
+                self.unit = MeasSys.default
         ImportRecipe:
-            name: 'import'
+            name: Screens.Import
             manager: 'sm'
             on_pre_enter:
                 root.currentBut.background_color = app.buttYellow
@@ -137,7 +139,7 @@
             size_hint: (1.0, None)
             ImageButt:
                 on_press:
-                    app.root.ids.sm.current = 'ViewRec'
+                    app.root.ids.sm.current = Screens.ViewRecipes
                 Image:
                     pos: self.parent.pos
                     size: self.parent.size
@@ -145,8 +147,8 @@
             BoxLayout:
             ImageButt:
                 on_press:
-                    app.root.ids.sm.get_screen('AddNew').editRecipe(root.details, root.theButton)
-                    app.root.ids.sm.current = 'AddNew'
+                    app.root.ids.sm.get_screen(Screens.AddNew).editRecipe(root.details, root.theButton)
+                    app.root.ids.sm.current = Screens.AddNew
                 Image:
                     pos: self.parent.pos
                     size: self.parent.size
@@ -276,7 +278,7 @@
         orientation: 'vertical'
         padding: 10
         BoxLayout:
-            size_hint: (.55, 0.4) 
+            size_hint: (.55, 0.4)
             Image:
                 id: userImage
                 halign: 'left'
@@ -326,7 +328,7 @@
             size_hint_x: 0.8
             AddNewPageLabel:
                 size_hint_x: 0.25
-                text: "Ingredients "
+                text: "Ingredients"
             GrapTxtIn:
                 id: ingred
         BoxLayout:
@@ -343,7 +345,7 @@
             pos_hint: {'right': 1.0}
             on_press:
                 root.addRecipe()
-                app.root.ids.sm.current = 'ViewRec'
+                app.root.ids.sm.current = Screens.ViewRecipes
 
 <ConfirmPopup>:
     cols:1
@@ -391,8 +393,7 @@
             size_hint: (.2, .2)
             pos_hint: {'right': 1.0}
             on_press:
-                root.parse(entered_url.text)
-    
+                root.parse(entered_url.text) 
 
 <RecipeButton>:
     height: dp(100)
