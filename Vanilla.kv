@@ -122,11 +122,11 @@
                 self.ids.entered_url.text = ""
 
 <Ingredient>:
-    text_size: self.size
+    text_size: self.width, None
     markup: True
     color: app.black
     size_hint_y: None
-    height: dp(25)
+    size: self.texture_size
     halign: "left"
     valign: "middle"
     on_ref_press: self.strike()

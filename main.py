@@ -54,7 +54,7 @@ class AddNewRecipe(Screen):
 
     def addRecipe(self):
         app = App.get_running_app()
-        viewRec = app.root.ids.sm.get_screen("ViewRec")
+        viewRec = app.root.ids.sm.get_screen(Screens.ViewRecipes)
 
         if (
             Schema.name in self.details
@@ -124,7 +124,7 @@ class RecipeButton(Button):
         url = urlparse(self.details[Schema.url])
         self.ids.webLabel.text = url.netloc.strip("www.")
         self.ids.recdateLab.text = self.details['date'].split()[:1][0]
-        self.bind(on_press=app.root.ids.sm.get_screen("ViewSpec").receiveInfo)
+        self.bind(on_press=app.root.ids.sm.get_screen(Screens.ViewSpecific).receiveInfo)
 
         imagePath = "pictures/" + self.details[Schema.name] + ".jpg"
 
@@ -257,7 +257,10 @@ class Ingredient(Label):
         self.origIngredient = text
         quantities = unitParse(text)
         try:
-            self.quant = quantities[0]
+            if quantities[0].span[0] == 0:
+                self.quant = quantities[0]
+            else:
+                self.quant = None
         except IndexError:
             self.quant = None
 
@@ -270,7 +273,7 @@ class Ingredient(Label):
 
     def updateUnit(self, unit):
         app = App.get_running_app()
-        ViewSpec = app.root.ids.sm.get_screen("ViewSpec")
+        ViewSpec = app.root.ids.sm.get_screen(Screens.ViewSpecific)
 
         value, newunit, converted = ViewSpec.convertUnits(self.quant)
 
@@ -379,7 +382,7 @@ class ViewSpecific(Screen):
             self.ids.recipeImage.source = imagePath
         else:
             self.ids.recipeImage.source = app.noImage
-        app.root.ids.sm.current = "ViewSpec"
+        app.root.ids.sm.current = Screens.ViewSpecific
 
     def confirm(self):
         content = ConfirmPopup(text="Are you sure you want to delete this recipe?")
@@ -399,8 +402,8 @@ class ViewSpecific(Screen):
     def check(self, widg, *args):
         app = App.get_running_app()
         if widg.yes:
-            app.root.ids.sm.get_screen("ViewRec").deleteRecipe(self.theButton)
-            app.root.ids.sm.current = "ViewRec"
+            app.root.ids.sm.get_screen(Screens.ViewRecipes).deleteRecipe(self.theButton)
+            app.root.ids.sm.current = Screens.ViewRecipes
 
 
 class ConfirmPopup(GridLayout):
@@ -561,8 +564,8 @@ class ImportRecipe(Screen):
                 app.pop("Recipe information not found.")
                 return
 
-        app.root.ids.sm.get_screen("AddNew").editRecipe(info)
-        app.root.ids.sm.current = "AddNew"
+        app.root.ids.sm.get_screen(Screens.AddNew).editRecipe(info)
+        app.root.ids.sm.current = Screens.AddNew
 
 
 class VanillaApp(App):
@@ -579,7 +582,7 @@ class VanillaApp(App):
         return RootWidget()
 
     def on_start(self):
-        self.root.ids.sm.get_screen("ViewRec").generateButtons()
+        self.root.ids.sm.get_screen(Screens.ViewRecipes).generateButtons()
 
     def pop(self, info):
         content = GenericPopup(text=info)
