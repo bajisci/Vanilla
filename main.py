@@ -123,7 +123,7 @@ class RecipeButton(Button):
         self.ids.buttonLabel.text = self.details[Schema.name]
         url = urlparse(self.details[Schema.url])
         self.ids.webLabel.text = url.netloc.strip("www.")
-        self.ids.recdateLab.text = self.details['date'].split()[:1][0]
+        self.ids.recdateLab.text = self.details[Schema.date].split()[:1][0]
         self.bind(on_press=app.root.ids.sm.get_screen(Screens.ViewSpecific).receiveInfo)
 
         imagePath = "pictures/" + self.details[Schema.name] + ".jpg"
@@ -170,7 +170,7 @@ class ViewRecipes(Screen):
         self._hasButt = value
 
     def hide_widget(self, wid, dohide=True):
-        if hasattr(wid, 'saved_attrs'):
+        if hasattr(wid, "saved_attrs"):
             if not dohide:
                 wid.height, wid.size_hint_y, wid.opacity, wid.disabled = wid.saved_attrs
                 del wid.saved_attrs
@@ -251,7 +251,6 @@ class ViewRecipes(Screen):
 
 
 class Ingredient(Label):
-
     def __init__(self, unit, servings, text="", **kwargs):
         super(Ingredient, self).__init__(**kwargs)
         self.origIngredient = text
@@ -301,7 +300,7 @@ class ViewSpecific(Screen):
     details = DictProperty()
     theButton = ObjectProperty()
     servings = NumericProperty()
-    _unit = StringProperty(MeasSys.default)        
+    _unit = StringProperty(MeasSys.default)
 
     @property
     def unit(self):
@@ -333,11 +332,17 @@ class ViewSpecific(Screen):
         value = 0
         newunit = ""
         converted = False
-        if quant and self.unit == MeasSys.metric and quant.unit.name in Convert.toMetric:
+        if (
+            quant
+            and self.unit == MeasSys.metric
+            and quant.unit.name in Convert.toMetric
+        ):
             multiplier, newunit = Convert.toMetric[quant.unit.name]
             value = quant.value * multiplier
             converted = True
-        elif quant and self.unit == MeasSys.US and quant.unit.name in Convert.toImperial:
+        elif (
+            quant and self.unit == MeasSys.US and quant.unit.name in Convert.toImperial
+        ):
             multiplier, newunit = Convert.toImperial[quant.unit.name]
             value = quant.value * multiplier
             converted = True
@@ -361,7 +366,9 @@ class ViewSpecific(Screen):
 
         name = ""
         if validate_url(info[Schema.url]):
-            name = "[u][ref=" + info[Schema.name] + "]" + info[Schema.name] + "[/ref][/u]"
+            name = (
+                "[u][ref=" + info[Schema.name] + "]" + info[Schema.name] + "[/ref][/u]"
+            )
         else:
             name = info[Schema.name]
 
@@ -497,7 +504,9 @@ class ImportRecipe(Screen):
                     if isinstance(recipe[Schema.ingred], list):
                         info[Schema.ingred] = unescape(recipe[Schema.ingred])
                     elif isinstance(recipe[Schema.ingred], str):
-                        info[Schema.ingred] = unescape(recipe[Schema.ingred]).split("\n")
+                        info[Schema.ingred] = unescape(recipe[Schema.ingred]).split(
+                            "\n"
+                        )
                     else:
                         info[Schema.ingred] = ""
                         print("ingredients were neither a str or list")
