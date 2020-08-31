@@ -19,7 +19,7 @@
     font_size: 20
     text_size: self.size
     halign: 'left'
-    valign:'top'
+    valign:'middle'
 
 <AddNewPageLabel@GenLabel>
     size_hint: (.4, 1.0)
@@ -28,11 +28,19 @@
     valign:'middle'
     padding_x: 20
 
-<WhiteButt@Button>:
+<YellowButt@Button>:
     background_color: app.buttYellow
     color: app.black
     background_normal: ''
     background_down: ''
+
+<ScaleButt@Button>:
+    background_color: app.offwhite
+    background_normal: ''
+    background_down: ''
+    size_hint: .3, None
+    height: 40
+    color: app.black
 
 <ImageButt@Button>:
     background_color: app.offwhite
@@ -40,8 +48,6 @@
     background_down: ''
     size_hint_x: None
     width: 50
-
-
 
 <GrapTxtIn@TextInput>:
     background_normal: 'graphics/txtinput.png'
@@ -61,18 +67,18 @@
         size_hint: (0.3, 0.35)
         pos_hint: {'top': 1.0}
         padding: [2, 2, 2, 2]
-        WhiteButt:
+        YellowButt:
             id: ViewRecBut
             text: 'View Recipes'
             background_color: app.blue
             on_press:
                 root.ids.sm.current = 'ViewRec'
-        WhiteButt:
+        YellowButt:
             id: EnterNewBut
             text: 'Add New Recipe'
             on_press:
                 root.ids.sm.current = 'AddNew'
-        WhiteButt:
+        YellowButt:
             id: ImportBut
             text: 'Import Recipe'
             on_press:
@@ -102,6 +108,7 @@
             manager: 'sm'
             on_leave:
                 self.ids.labelIngred.clear_widgets()
+                self.unit = "Default"
         ImportRecipe:
             name: 'import'
             manager: 'sm'
@@ -222,12 +229,21 @@
                         BoldedLabel:
                             size_hint: (0.7, 1.0)
                             text: 'Ingredients'
-                        BoldedLabel:
-                            size_hint: (1.0, 1.0)
-                            color: app.blue
-                            text: "[ref=scale]Scale & Convert[/ref]"
-                            markup: True
-                            on_ref_press: root.scaleconvertMenu()
+                        ScaleButt:
+                            id: default
+                            background_color: app.blue
+                            text: 'Default'
+                            on_release: root.convertIngreds(self)
+                        ScaleButt:
+                            id: us
+                            color: app.grey
+                            text: "US"
+                            on_release: root.convertIngreds(self)
+                        ScaleButt:
+                            id: metric
+                            color: app.grey
+                            text: "Metric"
+                            on_release: root.convertIngreds(self)
                     BoldedLabel:
                         size_hint: (1, None)
                         height: 50
@@ -320,7 +336,7 @@
                 text: "Directions"
             GrapTxtIn:
                 id: instruc
-        WhiteButt:
+        YellowButt:
             size_hint: (0.2, 0.2)
             id: submitRecipe
             text: "Submit"
@@ -337,11 +353,11 @@
 		cols: 2
 		size_hint_y: None
 		height: '44sp'
-		WhiteButt:
+		YellowButt:
             id: yes
 			text: 'Yes'
             on_press: root.yes = True
-		WhiteButt:
+		YellowButt:
             id: no
 			text: 'No'
             on_press: root.yes = False
@@ -352,7 +368,7 @@
     AnchorLayout:
         anchor_x: 'center'
         anchor_y: 'top'
-        WhiteButt:
+        YellowButt:
             id: ok
             text: 'Ok'
             size_hint: None, None
@@ -369,7 +385,7 @@
             size_hint: (1.0, .2)
         GrapTxtIn:
             id: entered_url
-        WhiteButt:
+        YellowButt:
             text: 'Submit'
             id: urlSubmit
             size_hint: (.2, .2)

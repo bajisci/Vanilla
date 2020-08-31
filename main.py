@@ -28,7 +28,7 @@ from quantulum3.parser import parse as unitParse
 from quantulum3.classes import Quantity
 #from quantulum3 import Quantity, parser.parse as unitParse
 from pint import UnitRegistry, Quantity
-from datetime import datetime
+from datetime import datetime, timedelta
 import urllib.request
 import copy
 from urllib.parse import urlparse
@@ -257,31 +257,30 @@ class Ingredient(Label):
 
     def __init__(self, unit, servings, text="", **kwargs):
         super(Ingredient, self).__init__(**kwargs)
-        app = App.get_running_app()
-        ViewSpec = app.root.ids.sm.get_screen("ViewSpec")
         self.origIngredient = text
-
-        start = time.time()
         quantities = unitParse(text)
         self.quant = copy.deepcopy(quantities[0])
-        self.quant, converted = ViewSpec.convertUnits(self.quant)
-        print(f"time took for quant is {time.time() - start}")
-        
         try:
             self.noUnitIngred = text[self.quant.span[1]:]
         except AttributeError:
             self.noUnitIngred = self.origIngredient
+
+        self.updateUnit(unit)
+
+    def updateUnit(self, unit):
+        app = App.get_running_app()
+        ViewSpec = app.root.ids.sm.get_screen("ViewSpec")
+
+        value, newunit, converted = ViewSpec.convertUnits(self.quant)
+
         if converted:
-            if self.quant.value % 1 == 0:
-                value = int(self.quant.value)
+            if not value % 1:
+                value = int(value)
             else:
-                value = round(self.quant.value, 2)
-            self.text = f"[ref=ingred]{value} {self.quant.unit.name}{self.noUnitIngred}[/ref]"
+                value = round(value, 2)
+            self.text = f"[ref=ingred]{value} {newunit}{self.noUnitIngred}[/ref]"
         else:
             self.text = f"[ref=ingred]{self.origIngredient}[/ref]"
-
-    def updateUnit(self):
-        pass
 
     def updateAmount(self):
         pass
@@ -298,50 +297,92 @@ class ViewSpecific(Screen):
     details = DictProperty()
     theButton = ObjectProperty()
     servings = NumericProperty()
-    unit = StringProperty("metric")
+    _unit = StringProperty("Default")
     toMetric = DictProperty()
     toImperial = DictProperty()
 
     def __init__(self, **kwargs):
         super(ViewSpecific, self).__init__(**kwargs)
         # Volume to metric
-        self.toMetric["teaspoon"] = (4.92892159, "milliliter")
-        self.toMetric["tablespoon"] = (14.7867648, "milliliter")
-        self.toMetric["fluid ounce"] = (29.5735, "milliliter")
-        self.toMetric["cup"] = (236.588, "milliliter")
-        self.toMetric["pint"] = (473.176, "milliliter")
-        self.toMetric["quart"] = (0.946353, "liter")
-        self.toMetric["gallon"] = (3.78541, "liter")
+        self.toMetric["teaspoon"] = (4.92892159, "ml")
+        self.toMetric["tablespoon"] = (14.7867648, "ml")
+        self.toMetric["tbsp"] = (14.7867648, "ml")
+        self.toMetric["fluid ounce"] = (29.5735, "ml")
+        self.toMetric["cup"] = (236.588, "ml")
+        self.toMetric["pint"] = (473.176, "ml")
+        self.toMetric["quart"] = (0.946353, "l")
+        self.toMetric["qt"] = (0.946353, "l")
+        self.toMetric["gallon"] = (3.78541, "l")
 
         # weight to metric
-        self.toMetric["ounce"] = (28.34952, "gram")
-        self.toMetric["pound-mass"] = (0.453592, "kilogram")
+        self.toMetric["ounce"] = (28.34952, "g")
+        self.toMetric["oz"] = (28.34952, "g")
+        self.toMetric["pound-mass"] = (0.453592, "kg")
+        self.toMetric["lb"] = (0.453592, "kg")
 
         # volume to US imperial
-        self.toImperial["milliliter"] = (0.067628, "tablespoon")
-        self.toImperial["liter"] = (1.05669, "quart")
+        self.toImperial["milliliter"] = (0.067628, "tbsp")
+        self.toImperial["ml"] = (0.067628, "tbsp")
+        self.toImperial["liter"] = (1.05669, "qt")
+        self.toImperial["l"] = (1.05669, "qt")
 
         # weight to US imperial
-        self.toImperial["gram"] = (0.03527396195, "ounce")
-        self.toImperial["kilogram"] = (2.20462262185, "pound")
+        self.toImperial["gram"] = (0.03527396195, "oz")
+        self.toImperial["g"] = (0.03527396195, "oz")
+        self.toImperial["kilogram"] = (2.20462262185, "lb")
+        self.toImperial["kg"] = (2.20462262185, "lb")
+
+    @property
+    def unit(self):
+        return self._unit
+
+    @unit.setter
+    def unit(self, value):
+        app = App.get_running_app()
+        self.ids.default.background_color = app.offwhite
+        self.ids.default.color = app.grey
+        self.ids.us.background_color = app.offwhite
+        self.ids.us.color = app.grey
+        self.ids.metric.background_color = app.offwhite
+        self.ids.metric.color = app.grey
+        if value == "US":
+            self.ids.us.background_color = app.blue
+            self.ids.us.color = app.black
+        elif value == "Default":
+            self.ids.default.background_color = app.blue
+            self.ids.default.color = app.black
+        elif value == "Metric":
+            self.ids.metric.background_color = app.blue
+            self.ids.metric.color = app.black
+        self._unit = value
 
     def convertUnits(self, quant):
+        value = 0
+        newunit = ""
         if (
             quant.unit.name == "dimensionless" or
             (self.unit == "US" and quant.unit.name in self.toMetric) or
-            (self.unit == "metric" and quant.unit.name in self.toImperial)
+            (self.unit == "Metric" and quant.unit.name in self.toImperial) or
+            self.unit == "Default"
         ):
-            return quant, False  # just return if no unit or matching unit
-        elif self.unit == "metric" and quant.unit.name in self.toMetric:
+            return value, newunit, False  # just return if no unit or matching unit
+        elif self.unit == "Metric" and quant.unit.name in self.toMetric:
             multiplier, newunit = self.toMetric[quant.unit.name]
-            quant.unit.name = newunit
-            quant.value *= multiplier
+            value = quant.value * multiplier
         elif self.unit == "US" and quant.unit.name in self.toImperial:
-            multiplier, newunit = self.Imperial[quant.unit.name]
-            quant.unit.name = newunit
-            quant.value *= multiplier
+            multiplier, newunit = self.toImperial[quant.unit.name]
+            value = quant.value * multiplier
 
-        return quant, True
+        return value, newunit, True
+
+    def convertIngreds(self, butt):
+        if butt.text == self.unit:
+            return
+
+        self.unit = butt.text
+
+        for ingred in self.ids.labelIngred.children:
+            ingred.updateUnit(self.unit)
 
     def receiveInfo(self, butt):
         app = App.get_running_app()
@@ -373,9 +414,6 @@ class ViewSpecific(Screen):
         else:
             self.ids.recipeImage.source = app.noImage
         app.root.ids.sm.current = "ViewSpec"
-
-    def scaleconvertMenu(self):
-        pass
 
     def confirm(self):
         content = ConfirmPopup(text="Are you sure you want to delete this recipe?")
@@ -420,7 +458,7 @@ class ImportRecipe(Screen):
     def parse(self, url, *args):
         def handleTime(recipeDict, key):
             if key in recipeDict and recipeDict[key]:
-                if type(recipeDict[key]) is datetime.timedelta:
+                if type(recipeDict[key]) is timedelta:
                     return app.formatMinutes(recipeDict[key].seconds // 60)
                 else:
                     return str(recipeDict[key])
