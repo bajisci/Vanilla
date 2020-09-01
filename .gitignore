@@ -4,3 +4,4 @@ recipes.pickle
 recipesbackup.pickle
 test.py
 __pycache__/utils.cpython-37.pyc
+__pycache__/main.cpython-37.pyc
