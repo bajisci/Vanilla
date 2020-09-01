@@ -184,9 +184,8 @@
                         on_ref_press:
                             wb.open(root.details['url'])
                 BoxLayout:
-                    size_hint: (None, None)
-                    width: 700
-                    height: 50
+                    size_hint: (.8, None)
+                    height: dp(40)
                     GenLabel:
                         bold: True
                         text: 'Prep Time'
@@ -219,6 +218,17 @@
                         halign: 'left'
                         valign: 'middle'
                         id: labelServings
+                    GenLabel:
+                        bold: True
+                        text: "Scale By "
+                    GrapTxtIn:
+                        multiline: False
+                        id: scale
+                        size_hint_y: None
+                        height: dp(30)
+                        on_text:
+                            if self.text: root.scaleIngreds(self.text)
+                            else: root.resetScale()
                 GridLayout:
                     cols: 2
                     id: IngredInstructlayout

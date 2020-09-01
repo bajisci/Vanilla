@@ -33,8 +33,10 @@ from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
 import os.path
+import re
 import time
 from uuid import uuid4
+from copy import deepcopy
 from utils import Schema, MeasSys, Convert, Screens
 
 Config.set("input", "mouse", "mouse,multitouch_on_demand")
@@ -271,6 +273,8 @@ class ViewRecipes(Screen):
 
 
 class Ingredient(Label):
+    scale = NumericProperty(0)
+
     def __init__(self, unit, servings, text="", **kwargs):
         super(Ingredient, self).__init__(**kwargs)
         self.origIngredient = text
@@ -288,25 +292,44 @@ class Ingredient(Label):
         except AttributeError:
             self.noUnitIngred = self.origIngredient
 
-        self.updateUnit(unit)
+        self.updateUnit()
 
-    def updateUnit(self, unit):
+    def updateUnit(self):
         app = App.get_running_app()
         ViewSpec = app.root.ids.sm.get_screen(Screens.ViewSpecific)
+        scaled = False
 
         value, newunit, converted = ViewSpec.convertUnits(self.quant)
 
+        if self.scale:
+            scaled = True
+            value *= self.scale
+
+        if not value % 1:
+            value = int(value)
+        else:
+            value = round(value, 2)
+
         if converted:
-            if not value % 1:
-                value = int(value)
+            self.text = f"[ref=ingred]{value} {newunit}{self.noUnitIngred}[/ref]"
+        elif not converted and scaled:
+            if self.quant.unit.name == "dimensionless":
+                newunit = ""
             else:
-                value = round(value, 2)
+                newunit = self.quant.unit.name
             self.text = f"[ref=ingred]{value} {newunit}{self.noUnitIngred}[/ref]"
         else:
             self.text = f"[ref=ingred]{self.origIngredient}[/ref]"
 
-    def updateAmount(self):
-        pass
+    def updateAmount(self, multiplier):
+        if not self.quant:
+            return
+        self.scale = multiplier
+        self.updateUnit()
+
+    def resetAmount(self):
+        self.scale = 0
+        self.updateUnit()
 
     def strike(self):
         self.strikethrough = not self.strikethrough
@@ -366,6 +389,9 @@ class ViewSpecific(Screen):
             multiplier, newunit = Convert.toImperial[quant.unit.name]
             value = quant.value * multiplier
             converted = True
+        else:
+            if quant:
+                value = quant.value
 
         return value, newunit, converted
 
@@ -376,7 +402,32 @@ class ViewSpecific(Screen):
         self.unit = butt.text
 
         for ingred in self.ids.labelIngred.children:
-            ingred.updateUnit(self.unit)
+            ingred.updateUnit()
+
+    def scaleIngreds(self, multiplier):
+        def multiply(matchobj):
+            i = int(matchobj.group(0))
+            return str(int(i*multiplier))
+        try:
+            multiplier = float(multiplier)
+            if not multiplier or multiplier == 1:
+                return False
+        except ValueError:
+            return False
+
+        for ingred in self.ids.labelIngred.children:
+            ingred.updateAmount(multiplier)
+
+        text = self.ids.labelServings.text
+        self.ids.labelServings.text = re.sub(r'\d+', multiply, text)
+
+    def resetScale(self):
+        if not self.details:
+            return
+        self.ids.labelServings.text = self.details[Schema.servings]
+
+        for ingred in self.ids.labelIngred.children:
+            ingred.resetAmount()
 
     def receiveInfo(self, butt):
         app = App.get_running_app()
