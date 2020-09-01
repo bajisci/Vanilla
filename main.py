@@ -181,12 +181,9 @@ class ViewRecipes(Screen):
 
     @hasButt.setter
     def hasButt(self, value):
-        if value:  # a button was added, hide default
-            self.norecipes.height = dp(0)
-            self.norecipes.opacity = 0
-        else:  # the last button is deleted
-            self.norecipes.height = Window.height - self.ids.topLayout.height
-            self.norecipes.opacity = 1
+        if not value:
+            self.norecipes.text = "No recipes yet! Click \"Add New Recipe\" or\n \"Import Recipe\" to add one."
+        self.hide_widget(self.norecipes, value)
         self._hasButt = value
 
     def hide_widget(self, wid, dohide=True):
@@ -224,8 +221,7 @@ class ViewRecipes(Screen):
 
         self.buttHolder.remove_widget(butt)
 
-        # one child is recipe label, 0 for future proofing
-        if len(self.buttHolder.children) <= 1:
+        if not len(self.buttHolder.children):
             self.hasButt = False
 
     def sortButtons(self, value):
@@ -253,7 +249,11 @@ class ViewRecipes(Screen):
                 self.buttHolder.add_widget(button)
 
     def search(self, text):
+        if not self.hasButt:  # nothing to search
+            return
+
         words = text.lower().split()
+        aButton = False
 
         for button in self.buttHolder.children:
             for word in words:
@@ -265,11 +265,20 @@ class ViewRecipes(Screen):
                     allWordsFound = False
                     break
             if allWordsFound:
+                aButton = True
                 self.hide_widget(button, False)
             else:
                 self.hide_widget(button, True)
 
+        if not aButton:
+            self.norecipes.text = "No recipes found, try again."
+            self.hide_widget(self.norecipes, False)
+        else:
+            self.hide_widget(self.norecipes, True)
+
     def restoreButtons(self):
+        if self.hasButt:
+            self.hide_widget(self.norecipes, True)
         for button in self.buttHolder.children:
             self.hide_widget(button, False)
 
@@ -495,7 +504,7 @@ class ViewSpecific(Screen):
             separator_height=0,
             content=content,
             size_hint=(None, None),
-            size=(400, 150),
+            size=(dp(400), dp(150)),
             auto_dismiss=False,
         )
         content.ids.yes.bind(on_release=popup.dismiss)
@@ -704,7 +713,7 @@ class VanillaApp(App):
             separator_height=0,
             content=content,
             size_hint=(None, None),
-            size=(300, 130),
+            size=(dp(300), dp(130)),
             auto_dismiss=True,
         )
         content.ids.ok.bind(on_release=popup.dismiss)
