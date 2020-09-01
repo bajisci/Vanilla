@@ -113,6 +113,7 @@ class AddNewRecipe(Screen):
         viewRec.buttHolder.add_widget(new)
 
     def editRecipe(self, info, butt=None):
+        app = App.get_running_app()
         self.butt = butt
         self.details = dict(info)
         self.uuid = info["uuid"]
@@ -124,7 +125,13 @@ class AddNewRecipe(Screen):
         self.ids.ingred.text = "\n".join(info[Schema.ingred])
         self.ids.instruc.text = info[Schema.instruct]
         self.ids.url.text = info[Schema.url]
-        self.ids.userImage.source = "pictures/" + self.uuid + ".jpg"
+
+        imagePath = "pictures/" + self.uuid + ".jpg"
+
+        if os.path.exists(imagePath):
+            self.ids.userImage.source = imagePath
+        else:
+            self.ids.userImage.source = app.noImage
 
 
 class RecipeButton(Button):

@@ -290,6 +290,7 @@
                 size_hint_y: None
                 height: dp(30)
                 multiline: False
+                write_tab: False
                 id: name
         BoxLayout:
             size_hint: (1.0, 0.15)
@@ -298,11 +299,13 @@
             GrapTxtIn:
                 size_hint: (.5, 1.0)
                 multiline: False
+                write_tab: False
                 id: servings
             AddNewPageLabel:
                 text: "URL"
             GrapTxtIn:
                 multiline: False
+                write_tab: False
                 id: url
         BoxLayout:
             size_hint: (0.7, 0.15)
@@ -310,12 +313,14 @@
                 text: "Prep Time"
             GrapTxtIn:
                 size_hint_x: .4
+                write_tab: False
                 multiline: False
                 id: prep
             AddNewPageLabel:
                 text: "Cook Time"
             GrapTxtIn:
                 size_hint_x: .4
+                write_tab: False
                 multiline: False
                 id: cook
             AddNewPageLabel:
@@ -323,6 +328,7 @@
             GrapTxtIn:
                 size_hint_x: .4
                 multiline: False
+                write_tab: False
                 id: total
         BoxLayout:
             size_hint_x: 0.8
@@ -470,9 +476,9 @@
                 size_hint_x: None
                 width: 250
                 multiline: False
+                text_validate_unfocus: False
                 on_text_validate:
                     if searchTxt.text: root.search(searchTxt.text)
-                    Clock.schedule_once(partial(app.restoreFocus, self))
                 on_text:
                     if not self.text: root.restoreButtons()
                     else: root.search(searchTxt.text)
