@@ -37,7 +37,7 @@ import re
 import time
 from uuid import uuid4
 from copy import deepcopy
-from utils import Schema, MeasSys, Convert, Screens
+from utils import Schema, MeasSys, Convert, Screens, HexColor
 
 Config.set("input", "mouse", "mouse,multitouch_on_demand")
 Config.set("graphics", "height", "720")
@@ -278,6 +278,7 @@ class Ingredient(Label):
     def __init__(self, unit, servings, text="", **kwargs):
         super(Ingredient, self).__init__(**kwargs)
         self.origIngredient = text
+        self.textRef = "[ref=ingred]{t}[/ref]"
         quantities = unitParse(text)
         try:
             if quantities[0].span[0] == 0:
@@ -311,15 +312,15 @@ class Ingredient(Label):
             value = round(value, 2)
 
         if converted:
-            self.text = f"[ref=ingred]{value} {newunit}{self.noUnitIngred}[/ref]"
+            self.text = self.textRef.format(t=f"[color={HexColor.blue}]{value} {newunit}[/color]{self.noUnitIngred}")
         elif not converted and scaled:
             if self.quant.unit.name == "dimensionless":
                 newunit = ""
             else:
-                newunit = self.quant.unit.name
-            self.text = f"[ref=ingred]{value} {newunit}{self.noUnitIngred}[/ref]"
+                newunit = " " + self.quant.unit.name
+            self.text = self.textRef.format(t=f"[color={HexColor.blue}]{value}{newunit}[/color]{self.noUnitIngred}")
         else:
-            self.text = f"[ref=ingred]{self.origIngredient}[/ref]"
+            self.text = self.textRef.format(t=f"{self.origIngredient}")
 
     def updateAmount(self, multiplier):
         if not self.quant:
@@ -344,6 +345,7 @@ class ViewSpecific(Screen):
     theButton = ObjectProperty()
     servings = NumericProperty()
     _unit = StringProperty(MeasSys.default)
+    scale = NumericProperty(0)
 
     @property
     def unit(self):
@@ -404,21 +406,37 @@ class ViewSpecific(Screen):
         for ingred in self.ids.labelIngred.children:
             ingred.updateUnit()
 
+    def is_fraction(self, string):
+        # Return True if the string represents a valid fraction.
+        return bool(re.search(r'^-?[0-9]+/0*[1-9][0-9]*$', string))
+
     def scaleIngreds(self, multiplier):
         def multiply(matchobj):
             i = int(matchobj.group(0))
-            return str(int(i*multiplier))
+            return f"[color={HexColor.blue}]" + str(int(i*multiplier)) + "[/color]"
+
+        if self.is_fraction(multiplier):
+            num, den = multiplier.split("/")
+            try:
+                wh, num = num.split()
+                whole = float(wh)
+            except ValueError:
+                whole = 0
+            multiplier = whole + (float(num)/float(den))
+
         try:
             multiplier = float(multiplier)
-            if not multiplier or multiplier == 1:
+            if not multiplier or multiplier == 1 or self.scale == multiplier:
                 return False
         except ValueError:
             return False
 
+        self.scale = multiplier
+
         for ingred in self.ids.labelIngred.children:
             ingred.updateAmount(multiplier)
 
-        text = self.ids.labelServings.text
+        text = self.details[Schema.servings]
         self.ids.labelServings.text = re.sub(r'\d+', multiply, text)
 
     def resetScale(self):
@@ -428,6 +446,8 @@ class ViewSpecific(Screen):
 
         for ingred in self.ids.labelIngred.children:
             ingred.resetAmount()
+
+        self.scale = 0
 
     def receiveInfo(self, butt):
         app = App.get_running_app()
@@ -658,7 +678,7 @@ class ImportRecipe(Screen):
 class VanillaApp(App):
     offwhite = get_color_from_hex("FCFCFC")
     black = get_color_from_hex("0A0A0A")
-    blue = get_color_from_hex("718A9C")
+    blue = get_color_from_hex(HexColor.blue)
     buttYellow = get_color_from_hex("FFF7D4")
     grey = get_color_from_hex("707070")
     noImage = "graphics/no_image.png"

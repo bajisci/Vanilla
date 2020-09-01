@@ -10,6 +10,8 @@ class Schema():
     url = "url"
     date = "date"
 
+class HexColor():
+    blue = "718A9C"
 
 class Screens():
     ViewRecipes = "ViewRec"
