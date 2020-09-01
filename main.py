@@ -245,7 +245,10 @@ class ViewRecipes(Screen):
         if key:
             buttons = self.buttHolder.children[:]
             self.buttHolder.clear_widgets()
-            buttons.sort(key=lambda x: x.details[key].lower(), reverse=way)
+            if key == Schema.url:
+                buttons.sort(key=lambda x: urlparse(x.details[key]).netloc.lower(), reverse=way)
+            else:
+                buttons.sort(key=lambda x: x.details[key].lower(), reverse=way)
             for button in buttons:
                 self.buttHolder.add_widget(button)
 
@@ -288,7 +291,7 @@ class Ingredient(Label):
             self.quant = None
 
         try:
-            self.noUnitIngred = text[self.quant.span[1] :]
+            self.noUnitIngred = text[self.quant.span[1]:]
         except AttributeError:
             self.noUnitIngred = self.origIngredient
 

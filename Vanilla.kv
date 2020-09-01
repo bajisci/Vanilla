@@ -41,7 +41,7 @@
     background_normal: ''
     background_down: ''
     size_hint: .3, None
-    height: 40
+    height: dp(40)
     color: app.black
 
 <ImageButt@Button>:
@@ -49,7 +49,7 @@
     background_normal: ''
     background_down: ''
     size_hint_x: None
-    width: 50
+    width: dp(50)
 
 <GrapTxtIn@TextInput>:
     background_normal: 'graphics/txtinput.png'
@@ -501,18 +501,23 @@
                 cols: 1
                 size_hint_y: None
                 height: self.minimum_height
-                GenLabel:
+                LargeNoRecipes:
                     id: norecipes
-                    text_size: self.size
-                    size_hint_y: None
-                    height: 0
-                    opacity: 0
-                    valign: 'center'
-                    halign: 'center'
                     text: "No recipes yet! Click \"Add New Recipe\" or\n \"Import Recipe\" to add one."
-                    font_size: "25sp"
+                LargeNoRecipes:
+                    id: searchfailed
+                    text: "No recipes found."
                 GridLayout:
                     id: ScrollGrid
                     height: self.minimum_height
                     cols: 1
                     size_hint_y: None
+
+<LargeNoRecipes@GenLabel>:
+    text_size: self.size
+    size_hint_y: None
+    height: 0
+    opacity: 0
+    valign: "center"
+    halign: "center"
+    font_size: "25sp"
