@@ -34,6 +34,7 @@ import scrape_schema_recipe
 from recipe_scrapers import scrape_me
 import os.path
 import time
+from uuid import uuid4
 from utils import Schema, MeasSys, Convert, Screens
 
 Config.set("input", "mouse", "mouse,multitouch_on_demand")
@@ -50,19 +51,27 @@ from kivy.core.window import Window
 
 class AddNewRecipe(Screen):
     details = DictProperty()
-    butt = ObjectProperty
+    uuid = StringProperty()
+
+    def __init__(self, **kwargs):
+        super(AddNewRecipe, self).__init__(**kwargs)
+        self.butt = None
 
     def addRecipe(self):
         app = App.get_running_app()
         viewRec = app.root.ids.sm.get_screen(Screens.ViewRecipes)
 
-        if (
-            Schema.name in self.details
-            and self.ids.name.text != self.details[Schema.name]
-            and self.butt
-        ):
+        if (self.butt):  # if editing a recipe
             viewRec.deleteRecipe(self.butt)
+            self.butt = None
 
+        if self.uuid:
+            uuid = self.uuid
+            self.uuid = ""
+        else:
+            uuid = uuid4().hex
+
+        self.details["uuid"] = uuid
         self.details[Schema.name] = self.ids.name.text
         self.details[Schema.servings] = self.ids.servings.text
         self.details[Schema.url] = self.ids.url.text
@@ -80,10 +89,12 @@ class AddNewRecipe(Screen):
         self.ids.prep.text = ""
         self.ids.cook.text = ""
         self.ids.url.text = ""
+        self.ids.userImage.source = ""
 
         store = DictStore("recipes.pickle")
         store.put(
-            self.details[Schema.name],
+            uuid,
+            name=self.details[Schema.name],
             recipeYield=self.details[Schema.servings],
             url=self.details[Schema.url],
             prepTime=self.details[Schema.prep],
@@ -104,6 +115,7 @@ class AddNewRecipe(Screen):
     def editRecipe(self, info, butt=None):
         self.butt = butt
         self.details = dict(info)
+        self.uuid = info["uuid"]
         self.ids.name.text = info[Schema.name]
         self.ids.servings.text = info[Schema.servings]
         self.ids.prep.text = info[Schema.prep]
@@ -112,7 +124,7 @@ class AddNewRecipe(Screen):
         self.ids.ingred.text = "\n".join(info[Schema.ingred])
         self.ids.instruc.text = info[Schema.instruct]
         self.ids.url.text = info[Schema.url]
-        self.ids.userImage.source = "pictures/" + info[Schema.name] + ".jpg"
+        self.ids.userImage.source = "pictures/" + self.uuid + ".jpg"
 
 
 class RecipeButton(Button):
@@ -122,11 +134,11 @@ class RecipeButton(Button):
         self.details = dict(info)
         self.ids.buttonLabel.text = self.details[Schema.name]
         url = urlparse(self.details[Schema.url])
-        self.ids.webLabel.text = url.netloc.strip("www.")
+        self.ids.webLabel.text = url.netloc
         self.ids.recdateLab.text = self.details[Schema.date].split()[:1][0]
         self.bind(on_press=app.root.ids.sm.get_screen(Screens.ViewSpecific).receiveInfo)
 
-        imagePath = "pictures/" + self.details[Schema.name] + ".jpg"
+        imagePath = "pictures/" + self.details["uuid"] + ".jpg"
 
         if os.path.exists(imagePath):
             self.ids.buttonImage.source = imagePath
@@ -189,7 +201,7 @@ class ViewRecipes(Screen):
         for r in store:
             if r:
                 info = store.get(r)
-                info[Schema.name] = r
+                info["uuid"] = r
                 new = RecipeButton(info)
                 self.buttHolder.add_widget(new)
                 self.hasButt = True
@@ -198,8 +210,9 @@ class ViewRecipes(Screen):
 
     def deleteRecipe(self, butt):
         store = DictStore("recipes.pickle")
-        if store.exists(butt.details[Schema.name]):
-            store.delete(butt.details[Schema.name])
+
+        if store.exists(butt.details["uuid"]):
+            store.delete(butt.details["uuid"])
 
         self.buttHolder.remove_widget(butt)
 
@@ -211,7 +224,7 @@ class ViewRecipes(Screen):
 
         key = ""
         way = False
-        if value == Schema.name:
+        if value == "Name":
             key = Schema.name
         elif value == "Newest":
             key = Schema.date
@@ -384,7 +397,7 @@ class ViewSpecific(Screen):
 
         self.ids.labelInstruc.text = info[Schema.instruct]
 
-        imagePath = "pictures/" + info[Schema.name] + ".jpg"
+        imagePath = "pictures/" + info["uuid"] + ".jpg"
         if os.path.exists(imagePath):
             self.ids.recipeImage.source = imagePath
         else:
@@ -443,11 +456,14 @@ class ImportRecipe(Screen):
 
         app = App.get_running_app()
 
+        url = url.strip(" \n")
         if not validate_url(url):
             app.pop("URL format is invalid, try again.")
             return
 
         info = {}
+        uuid = None
+        url = url.replace("www.", "")
         info[Schema.url] = url
         try:
             recipe = scrape_me(url)
@@ -464,7 +480,9 @@ class ImportRecipe(Screen):
                     if word
                 ]
             )
-            path = "pictures/" + recipe.title() + ".jpg"
+            uuid = uuid4().hex
+            info["uuid"] = uuid
+            path = "pictures/" + uuid + ".jpg"
             opener = urllib.request.build_opener()
             opener.addheaders = [("User-agent", "Mozilla/5.0")]
             urllib.request.install_opener(opener)
@@ -547,7 +565,9 @@ class ImportRecipe(Screen):
                 else:
                     info[Schema.instruct] = ""
 
-                path = "pictures/" + info[Schema.name] + ".jpg"
+                uuid = uuid4().hex
+                info["uuid"] = uuid
+                path = "pictures/" + uuid + ".jpg"
 
                 imagepath = ""
                 if Schema.image in recipe:
