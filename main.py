@@ -47,7 +47,7 @@ Config.write()
 
 from kivy.core.window import Window
 
-# Window.bind(on_cursor_enter=lambda *__: Window.show())
+#Window.bind(on_cursor_enter=lambda *__: Window.show())
 
 
 class AddNewRecipe(Screen):
@@ -173,16 +173,11 @@ class ViewRecipes(Screen):
     notShownButtons = ListProperty()
     buttHolder = ObjectProperty()
     norecipes = ObjectProperty()
-    _hasButt = BooleanProperty()
+    hasButt = BooleanProperty()
 
-    @property
-    def hasButt(self):
-        return self._hasButt
-
-    @hasButt.setter
-    def hasButt(self, value):
+    def on_hasButt(self, instance, value):
         if not value:
-            self.norecipes.text = "No recipes yet! Click \"Add New Recipe\" or\n \"Import Recipe\" to add one."
+            self.norecipes.text = 'No recipes yet! Click "Add New Recipe" or\n "Import Recipe" to add one.'
         self.hide_widget(self.norecipes, value)
         self._hasButt = value
 
@@ -242,7 +237,9 @@ class ViewRecipes(Screen):
             buttons = self.buttHolder.children[:]
             self.buttHolder.clear_widgets()
             if key == Schema.url:
-                buttons.sort(key=lambda x: urlparse(x.details[key]).netloc.lower(), reverse=way)
+                buttons.sort(
+                    key=lambda x: urlparse(x.details[key]).netloc.lower(), reverse=way
+                )
             else:
                 buttons.sort(key=lambda x: x.details[key].lower(), reverse=way)
             for button in buttons:
@@ -359,15 +356,10 @@ class ViewSpecific(Screen):
     details = DictProperty()
     theButton = ObjectProperty()
     servings = NumericProperty()
-    _unit = StringProperty(MeasSys.default)
+    unit = StringProperty(MeasSys.default)
     scale = NumericProperty(0)
 
-    @property
-    def unit(self):
-        return self._unit
-
-    @unit.setter
-    def unit(self, value):
+    def on_unit(self, instance, value):
         app = App.get_running_app()
         self.ids.default.background_color = app.offwhite
         self.ids.default.color = app.grey
