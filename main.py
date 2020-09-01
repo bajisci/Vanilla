@@ -36,7 +36,6 @@ import os.path
 import re
 import time
 from uuid import uuid4
-from copy import deepcopy
 from utils import Schema, MeasSys, Convert, Screens, HexColor
 
 Config.set("input", "mouse", "mouse,multitouch_on_demand")
@@ -63,7 +62,7 @@ class AddNewRecipe(Screen):
         app = App.get_running_app()
         viewRec = app.root.ids.sm.get_screen(Screens.ViewRecipes)
 
-        if (self.butt):  # if editing a recipe
+        if self.butt:  # if editing a recipe
             viewRec.deleteRecipe(self.butt)
             self.butt = None
 
@@ -258,7 +257,7 @@ class ViewRecipes(Screen):
                 allWordsFound = True
                 if (
                     button.details[Schema.name].lower().find(word) == -1
-                    and ' '.join(button.details[Schema.ingred]).lower().find(word) == -1
+                    and " ".join(button.details[Schema.ingred]).lower().find(word) == -1
                 ):
                     allWordsFound = False
                     break
@@ -289,7 +288,7 @@ class Ingredient(Label):
             self.quant = None
 
         try:
-            self.noUnitIngred = text[self.quant.span[1]:]
+            self.noUnitIngred = text[self.quant.span[1] :]
         except AttributeError:
             self.noUnitIngred = self.origIngredient
 
@@ -312,13 +311,17 @@ class Ingredient(Label):
             value = round(value, 2)
 
         if converted:
-            self.text = self.textRef.format(t=f"[color={HexColor.blue}]{value} {newunit}[/color]{self.noUnitIngred}")
+            self.text = self.textRef.format(
+                t=f"[color={HexColor.blue}]{value} {newunit}[/color]{self.noUnitIngred}"
+            )
         elif not converted and scaled:
             if self.quant.unit.name == "dimensionless":
                 newunit = ""
             else:
                 newunit = " " + self.quant.unit.name
-            self.text = self.textRef.format(t=f"[color={HexColor.blue}]{value}{newunit}[/color]{self.noUnitIngred}")
+            self.text = self.textRef.format(
+                t=f"[color={HexColor.blue}]{value}{newunit}[/color]{self.noUnitIngred}"
+            )
         else:
             self.text = self.textRef.format(t=f"{self.origIngredient}")
 
@@ -408,12 +411,12 @@ class ViewSpecific(Screen):
 
     def is_fraction(self, string):
         # Return True if the string represents a valid fraction.
-        return bool(re.search(r'^-?[0-9]+/0*[1-9][0-9]*$', string))
+        return bool(re.search(r"^-?[0-9]+/0*[1-9][0-9]*$", string))
 
     def scaleIngreds(self, multiplier):
         def multiply(matchobj):
             i = int(matchobj.group(0))
-            return f"[color={HexColor.blue}]" + str(int(i*multiplier)) + "[/color]"
+            return f"[color={HexColor.blue}]" + str(int(i * multiplier)) + "[/color]"
 
         if self.is_fraction(multiplier):
             num, den = multiplier.split("/")
@@ -422,7 +425,7 @@ class ViewSpecific(Screen):
                 whole = float(wh)
             except ValueError:
                 whole = 0
-            multiplier = whole + (float(num)/float(den))
+            multiplier = whole + (float(num) / float(den))
 
         try:
             multiplier = float(multiplier)
@@ -437,7 +440,7 @@ class ViewSpecific(Screen):
             ingred.updateAmount(multiplier)
 
         text = self.details[Schema.servings]
-        self.ids.labelServings.text = re.sub(r'\d+', multiply, text)
+        self.ids.labelServings.text = re.sub(r"\d+", multiply, text)
 
     def resetScale(self):
         if not self.details:
