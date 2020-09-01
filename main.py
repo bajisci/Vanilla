@@ -249,7 +249,7 @@ class ViewRecipes(Screen):
                 allWordsFound = True
                 if (
                     button.details[Schema.name].lower().find(word) == -1
-                    and button.details[Schema.ingred].lower().find(word) == -1
+                    and ' '.join(button.details[Schema.ingred]).lower().find(word) == -1
                 ):
                     allWordsFound = False
                     break
