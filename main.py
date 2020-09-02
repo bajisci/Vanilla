@@ -5,17 +5,17 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.textinput import TextInput
 from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.gridlayout import GridLayout
-from kivy.uix.image import Image
+from kivy.uix.image import Image, AsyncImage
 from kivy.uix.label import Label
 from kivy.uix.dropdown import DropDown
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.spinner import Spinner, SpinnerOption
+from kivy.uix.modalview import ModalView
 from kivy.graphics import Color
 from kivy.metrics import dp
 from kivy.storage.dictstore import DictStore
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.config import Config
-from kivy.uix.popup import Popup
 from kivy.properties import StringProperty
 from kivy.properties import ObjectProperty
 from kivy.properties import NumericProperty
@@ -32,9 +32,7 @@ from html import unescape
 from functools import partial
 import scrape_schema_recipe
 from recipe_scrapers import scrape_me
-import os.path
-import re
-import time
+import time, threading, re, os.path
 from uuid import uuid4
 from utils import Schema, MeasSys, Convert, Screens, HexColor
 
@@ -491,14 +489,12 @@ class ViewSpecific(Screen):
 
     def confirm(self):
         content = ConfirmPopup(text="Are you sure you want to delete this recipe?")
-        popup = Popup(
-            title="",
-            separator_height=0,
-            content=content,
+        popup = ModalView(
             size_hint=(None, None),
             size=(dp(400), dp(150)),
             auto_dismiss=False,
         )
+        popup.add_widget(content)
         content.ids.yes.bind(on_release=popup.dismiss)
         content.ids.no.bind(on_release=popup.dismiss)
         popup.bind(on_dismiss=partial(self.check, content))
@@ -530,6 +526,19 @@ class RootWidget(BoxLayout):
 
 class ImportRecipe(Screen):
     def parse(self, url, *args):
+        self.load = ModalView(
+            size_hint=(None, None),
+            size=(dp(128), dp(128)),
+            auto_dismiss=False,
+        )
+        content = Image(source="graphics/loading.gif", anim_delay=0.05)
+        self.load.add_widget(content)
+        self.load.open()
+
+        thread = threading.Thread(target=partial(self._parse, url))
+        thread.start()
+
+    def _parse(self, url):
         def handleTime(recipeDict, key):
             if key in recipeDict and recipeDict[key]:
                 if type(recipeDict[key]) is timedelta:
@@ -538,18 +547,19 @@ class ImportRecipe(Screen):
                     return str(recipeDict[key])
             else:
                 return ""
-
         app = App.get_running_app()
 
         url = url.strip(" \n")
         if not validate_url(url):
             app.pop("URL format is invalid, try again.")
+            self.load.dismiss()
             return
 
         info = {}
         uuid = None
         url = url.replace("www.", "")
         info[Schema.url] = url
+        time.sleep(1)
         try:
             recipe = scrape_me(url)
             info[Schema.name] = recipe.title()
@@ -572,7 +582,7 @@ class ImportRecipe(Screen):
             opener.addheaders = [("User-agent", "Mozilla/5.0")]
             urllib.request.install_opener(opener)
             urllib.request.urlretrieve(recipe.image(), path)
-
+            self.load.dismiss()
         except Exception:
             print("default recipescrape failed")
             recipe_list = scrape_schema_recipe.scrape_url(url, python_objects=True)
@@ -580,6 +590,7 @@ class ImportRecipe(Screen):
                 recipe = recipe_list[0]
                 if Schema.name not in recipe:
                     app.pop("Recipe information not found")
+                    self.load.dismiss()
                     return
                 info[Schema.name] = unescape(str(recipe[Schema.name]))
 
@@ -674,8 +685,10 @@ class ImportRecipe(Screen):
                     opener.addheaders = [("User-agent", "Mozilla/5.0")]
                     urllib.request.install_opener(opener)
                     urllib.request.urlretrieve(imagepath, path)
+                self.load.dismiss()
             else:
                 app.pop("Recipe information not found.")
+                self.load.dismiss()
                 return
 
         app.root.ids.sm.get_screen(Screens.AddNew).editRecipe(info)
@@ -700,14 +713,12 @@ class VanillaApp(App):
 
     def pop(self, info):
         content = GenericPopup(text=info)
-        popup = Popup(
-            title="",
-            separator_height=0,
-            content=content,
+        popup = ModalView(
             size_hint=(None, None),
             size=(dp(300), dp(130)),
             auto_dismiss=True,
         )
+        popup.add_widget(content)
         content.ids.ok.bind(on_release=popup.dismiss)
         popup.open()
 

@@ -172,7 +172,7 @@
                 BoxLayout:
                     size_hint: (1.0, None)
                     height: dp(135)
-                    Image:
+                    AsyncImage:
                         id: recipeImage
                         size_hint_x: .3
                         halign: 'left'
@@ -292,7 +292,7 @@
         padding: dp(10)
         BoxLayout:
             size_hint: (.55, 0.4)
-            Image:
+            AsyncImage:
                 id: userImage
                 halign: 'left'
             AddNewPageLabel:
@@ -382,6 +382,7 @@
             id: no
 			text: 'No'
             on_press: root.yes = False
+
 <GenericPopup>:
     cols:1
 	Label:
@@ -394,6 +395,9 @@
             text: 'Ok'
             size_hint: None, None
             size: dp(100), dp(44)
+
+<LoadingPop>:
+
 
 <ImportRecipe>:
     BoxLayout:
@@ -423,7 +427,7 @@
     BoxLayout:
         pos: self.parent.pos
         size: self.parent.size
-        Image:
+        AsyncImage:
             id: buttonImage
             size_hint: (.4, 1.0)
             pos_hint: {'top': 1.0}
