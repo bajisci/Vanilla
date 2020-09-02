@@ -47,7 +47,7 @@ Config.write()
 
 from kivy.core.window import Window
 
-#Window.bind(on_cursor_enter=lambda *__: Window.show())
+#Window.bind(on_cursor_enter=lambda *__: Window.raise_window())
 
 
 class AddNewRecipe(Screen):
