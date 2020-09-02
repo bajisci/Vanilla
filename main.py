@@ -523,6 +523,12 @@ class RootWidget(BoxLayout):
         super(RootWidget, self).__init__(**kwargs)
         self.currentBut = self.ids.ViewRecBut
 
+    def on_touch_down(self, touch):
+        if touch.button in ("right", "middle", "mouse4", "mouse5"):
+            return
+        else:
+            super(RootWidget, self).on_touch_down(touch)
+
 
 class ImportRecipe(Screen):
     def parse(self, url, *args):
