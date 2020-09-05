@@ -23,6 +23,7 @@ from kivy.properties import BooleanProperty
 from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
+from kivymd.app import MDApp
 from validators import url as validate_url
 from quantulum3.parser import parse as unitParse
 from datetime import datetime, timedelta
@@ -700,13 +701,17 @@ class ImportRecipe(Screen):
         app.root.ids.sm.current = Screens.AddNew
 
 
-class VanillaApp(App):
+class VanillaApp(MDApp):
     offwhite = get_color_from_hex("FCFCFC")
     black = get_color_from_hex("0A0A0A")
     blue = get_color_from_hex(HexColor.blue)
     buttYellow = get_color_from_hex("FFF7D4")
     grey = get_color_from_hex("707070")
     noImage = "graphics/no_image.png"
+
+    def __init__(self, **kwargs):
+        self.theme_cls.primary_palette = "Blue"
+        super(VanillaApp, self).__init__(**kwargs)
 
     def build(self):
         self.icon = "graphics/vanilla_B3.ico"

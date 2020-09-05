@@ -52,9 +52,8 @@
     size_hint_x: None
     width: dp(50)
 
-<GrapTxtIn@TextInput>:
-    background_normal: 'graphics/txtinput.png'
-    cursor_color: (0, 0, 0, 1)
+<GrapTxtIn@MDTextField>:
+    hint_text: "test"
 
 <RootWidget>:
     canvas.before:
@@ -226,6 +225,7 @@
                         text: "Scale By "
                     GrapTxtIn:
                         multiline: False
+                        hint_text: "Scale By"
                         id: scale
                         size_hint_y: None
                         height: dp(30)
@@ -301,6 +301,7 @@
                 text: "Name"
             GrapTxtIn:
                 size_hint_y: None
+                hint_text: "Name"
                 height: dp(30)
                 multiline: False
                 write_tab: False
@@ -310,14 +311,15 @@
             AddNewPageLabel:
                 text: "Servings"
             GrapTxtIn:
-                size_hint: (.5, 1.0)
                 multiline: False
+                hint_text: "Servings"
                 write_tab: False
                 id: servings
             AddNewPageLabel:
                 text: "URL"
             GrapTxtIn:
                 multiline: False
+                hint_text: "url"
                 write_tab: False
                 id: url
         BoxLayout:
@@ -327,6 +329,7 @@
             GrapTxtIn:
                 size_hint_x: .4
                 write_tab: False
+                hint_text: "Prep Time"
                 multiline: False
                 id: prep
             AddNewPageLabel:
@@ -334,6 +337,7 @@
             GrapTxtIn:
                 size_hint_x: .4
                 write_tab: False
+                hint_text: "Cook Time"
                 multiline: False
                 id: cook
             AddNewPageLabel:
@@ -341,6 +345,7 @@
             GrapTxtIn:
                 size_hint_x: .4
                 multiline: False
+                hint_text: "Total Time"
                 write_tab: False
                 id: total
         BoxLayout:
@@ -349,6 +354,9 @@
                 size_hint_x: 0.25
                 text: "Ingredients"
             GrapTxtIn:
+                hint_text: "Ingredients"
+                multiline: True
+                mode: "rectangle"
                 id: ingred
         BoxLayout:
             size_hint_x: 0.8
@@ -356,6 +364,9 @@
                 size_hint_x: 0.25
                 text: "Directions"
             GrapTxtIn:
+                hint_text: "Instructions"
+                mode: "rectangle"
+                multiline: True
                 id: instruc
         YellowButt:
             size_hint: (0.2, 0.2)
@@ -406,6 +417,7 @@
             text: 'Enter the URL of the recipe you want to import: '
             size_hint: (1.0, .2)
         GrapTxtIn:
+            hint_text: "Enter URL to Import"
             id: entered_url
         YellowButt:
             text: 'Submit'
