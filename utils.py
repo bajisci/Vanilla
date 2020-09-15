@@ -50,6 +50,7 @@ class Convert():
     toImperial["milliliter"] = (0.067628, "tbsp")
     toImperial["ml"] = (0.067628, "tbsp")
     toImperial["liter"] = (1.05669, "qt")
+    toImperial["litre"] = (1.05669, "qt")
     toImperial["l"] = (1.05669, "qt")
 
     # weight to US imperial
