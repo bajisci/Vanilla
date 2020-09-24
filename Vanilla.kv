@@ -353,21 +353,23 @@
             AddNewPageLabel:
                 size_hint_x: 0.25
                 text: "Ingredients"
-            GrapTxtIn:
-                hint_text: "Ingredients"
-                multiline: True
-                mode: "rectangle"
-                id: ingred
+            ScrollView:
+                GrapTxtIn:
+                    hint_text: "Ingredients"
+                    multiline: True
+                    #mode: "rectangle"
+                    id: ingred
         BoxLayout:
             size_hint_x: 0.8
             AddNewPageLabel:
                 size_hint_x: 0.25
                 text: "Directions"
-            GrapTxtIn:
-                hint_text: "Instructions"
-                mode: "rectangle"
-                multiline: True
-                id: instruc
+            ScrollView:
+                GrapTxtIn:
+                    hint_text: "Instructions"
+                    #mode: "rectangle"
+                    multiline: True
+                    id: instruc
         YellowButt:
             size_hint: (0.2, 0.2)
             id: submitRecipe
