@@ -54,6 +54,7 @@
 
 <GrapTxtIn@MDTextField>:
     hint_text: "test"
+    text_color: 0, 0, 0, 1.0
 
 <RootWidget>:
     canvas.before:
@@ -291,83 +292,68 @@
         orientation: 'vertical'
         padding: dp(10)
         BoxLayout:
-            size_hint: (.55, 0.4)
+            size_hint: (.75, 0.4)
             AsyncImage:
                 id: userImage
                 halign: 'left'
-            AddNewPageLabel:
-                size_hint_y: None
-                height: dp(30)
-                text: "Name"
+                size_hint_x: .25
             GrapTxtIn:
-                size_hint_y: None
+                size_hint: (.75, None)
                 hint_text: "Name"
                 height: dp(30)
-                multiline: False
                 write_tab: False
                 id: name
         BoxLayout:
             size_hint: (1.0, 0.15)
-            AddNewPageLabel:
-                text: "Servings"
             GrapTxtIn:
-                multiline: False
                 hint_text: "Servings"
                 write_tab: False
                 id: servings
-            AddNewPageLabel:
-                text: "URL"
+            Widget:
+                size_hint_x: 0.1
             GrapTxtIn:
-                multiline: False
-                hint_text: "url"
+                hint_text: "URL"
                 write_tab: False
                 id: url
         BoxLayout:
             size_hint: (0.7, 0.15)
-            AddNewPageLabel:
-                text: "Prep Time"
             GrapTxtIn:
                 size_hint_x: .4
-                write_tab: False
                 hint_text: "Prep Time"
-                multiline: False
-                id: prep
-            AddNewPageLabel:
-                text: "Cook Time"
-            GrapTxtIn:
-                size_hint_x: .4
                 write_tab: False
-                hint_text: "Cook Time"
-                multiline: False
-                id: cook
-            AddNewPageLabel:
-                text: "Total Time"
+                id: prep
+            Widget:
+                size_hint_x: 0.1
             GrapTxtIn:
                 size_hint_x: .4
-                multiline: False
+                hint_text: "Cook Time"
+                write_tab: False
+                id: cook
+            Widget:
+                size_hint_x: 0.1
+            GrapTxtIn:
+                size_hint_x: .4
                 hint_text: "Total Time"
                 write_tab: False
                 id: total
         BoxLayout:
             size_hint_x: 0.8
-            AddNewPageLabel:
-                size_hint_x: 0.25
-                text: "Ingredients"
+            padding: '5dp'
             ScrollView:
                 GrapTxtIn:
                     hint_text: "Ingredients"
+                    size_hint_x: 0.9
                     multiline: True
-                    #mode: "rectangle"
+                    mode: "fill"
                     id: ingred
         BoxLayout:
             size_hint_x: 0.8
-            AddNewPageLabel:
-                size_hint_x: 0.25
-                text: "Directions"
-            ScrollView:
+            padding: '5dp'
+            ScrollView:    
                 GrapTxtIn:
                     hint_text: "Instructions"
-                    #mode: "rectangle"
+                    mode: "fill"
+                    size_hint_x: 0.9
                     multiline: True
                     id: instruc
         YellowButt:
@@ -490,17 +476,13 @@
                 on_text:
                     root.sortButtons(self.text)
             Widget:
-            GenLabel:
-                text: 'Search'
-                size_hint_x: None
-                text_size: self.size
-                width: dp(100)
-                halign: 'right'
-                valign: 'middle'
             GrapTxtIn:
                 id: searchTxt
                 size_hint_x: None
+                size_hint_y: None
+                hint_text: "Search"
                 width: dp(250)
+                height: dp(30)
                 multiline: False
                 text_validate_unfocus: False
                 on_text_validate:

@@ -711,6 +711,7 @@ class VanillaApp(MDApp):
 
     def __init__(self, **kwargs):
         self.theme_cls.primary_palette = "Blue"
+        self.theme_cls.accent_palette = "Teal"
         super(VanillaApp, self).__init__(**kwargs)
 
     def build(self):
