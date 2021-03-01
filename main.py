@@ -23,6 +23,8 @@ from kivy.properties import BooleanProperty
 from kivy.properties import ListProperty
 from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
+from kivymd.uix.menu import MDDropdownMenu
+from kivymd.uix.dropdownitem import MDDropDownItem
 from kivymd.app import MDApp
 from validators import url as validate_url
 from quantulum3.parser import parse as unitParse
@@ -154,19 +156,36 @@ class RecipeButton(Button):
             self.ids.buttonImage.source = app.noImage
 
 
-class SpinnerOptions(SpinnerOption):
-    def __init__(self, **kwargs):
-        super(SpinnerOptions, self).__init__(**kwargs)
-        app = App.get_running_app()
-        self.background_normal = ""
-        self.background_color = app.buttYellow
-        self.color = app.black
+# class SpinnerOptions(SpinnerOption):
+#     def __init__(self, **kwargs):
+#         super(SpinnerOptions, self).__init__(**kwargs)
+#         app = App.get_running_app()
+#         self.background_normal = ""
+#         self.background_color = app.buttYellow
+#         self.color = app.black
+
+# class sortSpinner(Spinner):
+#     def __init__(self, **kwargs):
+#         super(sortSpinner, self).__init__(**kwargs)
+#         self.option_cls = SpinnerOptions
 
 
-class sortSpinner(Spinner):
+class MDsortSpinner(MDDropDownItem):
     def __init__(self, **kwargs):
-        super(sortSpinner, self).__init__(**kwargs)
-        self.option_cls = SpinnerOptions
+        super(MDsortSpinner, self).__init__(**kwargs)
+        menu_items = [{"text": "Name"}, {"text": "Newest"}, {"text": "Oldest"}, {"text": "URL Name"}]
+
+        self.menu = MDDropdownMenu(
+            caller=self,
+            items=menu_items,
+            width_mult=3
+        )
+
+        self.menu.bind(on_press=self.change_item)
+
+    def change_item(self, instance_menu, instance_menu_item):
+        self.set_item(instance_menu_item.text)
+        self.menu.dismiss()
 
 
 class ViewRecipes(Screen):
@@ -713,7 +732,7 @@ class VanillaApp(MDApp):
     savefile = "recipes.vanilla"
 
     def __init__(self, **kwargs):
-        self.theme_cls.primary_palette = "Blue"
+        self.theme_cls.primary_palette = "Teal"
         self.theme_cls.accent_palette = "Teal"
         super(VanillaApp, self).__init__(**kwargs)
 

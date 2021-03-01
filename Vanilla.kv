@@ -58,6 +58,7 @@
     text_color: 0, 0, 0, 1.0
     pos_hint: {"center_y": 0.35}
 
+
 <RootWidget>:
     canvas.before:
         Color:
@@ -463,17 +464,27 @@
                 width: dp(100)
                 halign: 'right'
                 valign: 'middle'
-            sortSpinner:
+            MDsortSpinner:
                 id: sortSpin
-                size_hint_x: None
-                background_normal: ''
-                background_color: app.buttYellow
-                color: app.black
                 width: dp(100)
-                text: 'Default'
-                values: 'Name', 'Newest', 'Oldest', 'URL Name'
+                size_hint_x: None
+                text: "Oldest"
+                on_release:
+                    self.menu.open()
                 on_text:
                     root.sortButtons(self.text)
+
+            # sortSpinner:
+            #     id: sortSpin
+            #     size_hint_x: None
+            #     background_normal: ''
+            #     background_color: app.buttYellow
+            #     color: app.black
+            #     width: dp(100)
+            #     text: 'Default'
+            #     values: 'Name', 'Newest', 'Oldest', 'URL Name'
+            #     on_text:
+            #         root.sortButtons(self.text)
             Widget:
             GrapTxtIn:
                 id: searchTxt
