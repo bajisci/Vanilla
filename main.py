@@ -181,7 +181,7 @@ class MDsortSpinner(MDDropDownItem):
             width_mult=3
         )
 
-        self.menu.bind(on_press=self.change_item)
+        self.menu.bind(on_release=self.change_item)
 
     def change_item(self, instance_menu, instance_menu_item):
         self.set_item(instance_menu_item.text)
@@ -732,8 +732,8 @@ class VanillaApp(MDApp):
     savefile = "recipes.vanilla"
 
     def __init__(self, **kwargs):
-        self.theme_cls.primary_palette = "Teal"
-        self.theme_cls.accent_palette = "Teal"
+        #self.theme_cls.primary_palette = "Teal"
+        #self.theme_cls.accent_palette = "Teal"
         super(VanillaApp, self).__init__(**kwargs)
 
     def build(self):
