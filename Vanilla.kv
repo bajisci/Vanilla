@@ -471,20 +471,9 @@
                 text: "Oldest"
                 on_release:
                     self.menu.open()
-                on_text:
-                    root.sortButtons(self.current_item)
+                #on_text:
+                    #root.sortButtons(self.current_item)
 
-            # sortSpinner:
-            #     id: sortSpin
-            #     size_hint_x: None
-            #     background_normal: ''
-            #     background_color: app.buttYellow
-            #     color: app.black
-            #     width: dp(100)
-            #     text: 'Default'
-            #     values: 'Name', 'Newest', 'Oldest', 'URL Name'
-            #     on_text:
-            #         root.sortButtons(self.text)
             Widget:
             GrapTxtIn:
                 id: searchTxt

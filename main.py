@@ -52,6 +52,7 @@ SAVEFILE = "recipes.vanilla"
 
 #Window.bind(on_cursor_enter=lambda *__: Window.maximize())
 
+
 class AddNewRecipe(Screen):
     details = DictProperty()
     uuid = StringProperty()
@@ -156,20 +157,6 @@ class RecipeButton(Button):
             self.ids.buttonImage.source = app.noImage
 
 
-# class SpinnerOptions(SpinnerOption):
-#     def __init__(self, **kwargs):
-#         super(SpinnerOptions, self).__init__(**kwargs)
-#         app = App.get_running_app()
-#         self.background_normal = ""
-#         self.background_color = app.buttYellow
-#         self.color = app.black
-
-# class sortSpinner(Spinner):
-#     def __init__(self, **kwargs):
-#         super(sortSpinner, self).__init__(**kwargs)
-#         self.option_cls = SpinnerOptions
-
-
 class MDsortSpinner(MDDropDownItem):
     def __init__(self, **kwargs):
         super(MDsortSpinner, self).__init__(**kwargs)
@@ -185,6 +172,9 @@ class MDsortSpinner(MDDropDownItem):
 
     def change_item(self, instance_menu, instance_menu_item):
         self.set_item(instance_menu_item.text)
+        app = App.get_running_app()
+        viewRec = app.root.ids.sm.get_screen(Screens.ViewRecipes)
+        viewRec.sortButtons(self.current_item)
         self.menu.dismiss()
 
 
