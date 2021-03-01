@@ -54,7 +54,9 @@
 
 <GrapTxtIn@MDTextField>:
     hint_text: "test"
+    color_mode: "custom"
     text_color: 0, 0, 0, 1.0
+    pos_hint: {"center_y": 0.35}
 
 <RootWidget>:
     canvas.before:
@@ -221,9 +223,6 @@
                         valign: 'middle'
                         markup: True
                         id: labelServings
-                    GenLabel:
-                        bold: True
-                        text: "Scale By "
                     GrapTxtIn:
                         multiline: False
                         hint_text: "Scale By"
@@ -304,9 +303,10 @@
                 write_tab: False
                 id: name
         BoxLayout:
-            size_hint: (1.0, 0.15)
+            size_hint: (.7, 0.15)
             GrapTxtIn:
                 hint_text: "Servings"
+                size_hint_x: .2
                 write_tab: False
                 id: servings
             Widget:
@@ -338,22 +338,21 @@
                 id: total
         BoxLayout:
             size_hint_x: 0.8
-            padding: '5dp'
+            padding: dp(5)
             ScrollView:
                 GrapTxtIn:
                     hint_text: "Ingredients"
                     size_hint_x: 0.9
                     multiline: True
-                    mode: "fill"
                     id: ingred
         BoxLayout:
             size_hint_x: 0.8
-            padding: '5dp'
+            padding: dp(5)
             ScrollView:    
                 GrapTxtIn:
                     hint_text: "Instructions"
-                    mode: "fill"
                     size_hint_x: 0.9
+                    max_height: "200dp"
                     multiline: True
                     id: instruc
         YellowButt:
@@ -479,10 +478,8 @@
             GrapTxtIn:
                 id: searchTxt
                 size_hint_x: None
-                size_hint_y: None
                 hint_text: "Search"
                 width: dp(250)
-                height: dp(30)
                 multiline: False
                 text_validate_unfocus: False
                 on_text_validate:

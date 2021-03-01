@@ -46,6 +46,8 @@ Config.write()
 
 from kivy.core.window import Window
 
+SAVEFILE = "recipes.vanilla"
+
 #Window.bind(on_cursor_enter=lambda *__: Window.maximize())
 
 class AddNewRecipe(Screen):
@@ -90,7 +92,7 @@ class AddNewRecipe(Screen):
         self.ids.url.text = ""
         self.ids.userImage.source = ""
 
-        store = DictStore("recipes.pickle")
+        store = DictStore(SAVEFILE)
         store.put(
             uuid,
             name=self.details[Schema.name],
@@ -193,7 +195,7 @@ class ViewRecipes(Screen):
         self.buttHolder = self.ids.ScrollGrid
         self.norecipes = self.ids.norecipes
         self.hasButt = False
-        store = DictStore("recipes.pickle")
+        store = DictStore(SAVEFILE)
         info = {}
 
         for r in store:
@@ -702,12 +704,13 @@ class ImportRecipe(Screen):
 
 
 class VanillaApp(MDApp):
-    offwhite = get_color_from_hex("FCFCFC")
-    black = get_color_from_hex("0A0A0A")
+    offwhite = get_color_from_hex(HexColor.offwhite)
+    black = get_color_from_hex(HexColor.black)
     blue = get_color_from_hex(HexColor.blue)
-    buttYellow = get_color_from_hex("FFF7D4")
-    grey = get_color_from_hex("707070")
+    buttYellow = get_color_from_hex(HexColor.yellow)
+    grey = get_color_from_hex(HexColor.grey)
     noImage = "graphics/no_image.png"
+    savefile = "recipes.vanilla"
 
     def __init__(self, **kwargs):
         self.theme_cls.primary_palette = "Blue"

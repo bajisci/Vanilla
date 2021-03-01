@@ -12,6 +12,10 @@ class Schema():
 
 class HexColor():
     blue = "718A9C"
+    grey = "707070"
+    yellow = "FFF7D4"
+    black = "0A0A0A"
+    offwhite = "FCFCFC"
 
 class Screens():
     ViewRecipes = "ViewRec"
