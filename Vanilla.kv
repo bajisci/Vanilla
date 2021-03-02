@@ -53,7 +53,6 @@
     width: dp(50)
 
 <GrapTxtIn@MDTextField>:
-    hint_text: "test"
     color_mode: "custom"
     text_color: 0, 0, 0, 1.0
     pos_hint: {"center_y": 0.35}
@@ -66,29 +65,7 @@
         Rectangle:
             pos: self.pos
             size: self.size
-    cols: 2
-
-    BoxLayout:
-        orientation: 'vertical'
-        size_hint: (0.3, 0.35)
-        pos_hint: {'top': 1.0}
-        padding: [2, 2, 2, 2]
-        YellowButt:
-            id: ViewRecBut
-            text: 'View Recipes'
-            background_color: app.blue
-            on_press:
-                root.ids.sm.current = Screens.ViewRecipes
-        YellowButt:
-            id: EnterNewBut
-            text: 'Add New Recipe'
-            on_press:
-                root.ids.sm.current = Screens.AddNew
-        YellowButt:
-            id: ImportBut
-            text: 'Import Recipe'
-            on_press:
-                root.ids.sm.current = Screens.Import
+    cols: 1
     ScreenManager:
         id: sm
         size_hint_y: None
@@ -98,17 +75,10 @@
             name: Screens.ViewRecipes
             manager: 'sm'
             on_pre_enter:
-                root.currentBut.background_color = app.buttYellow
-                root.currentBut = ViewRecBut
-                root.currentBut.background_color = app.blue
                 self.sortButtons(self.ids.sortSpin.text)
         AddNewRecipe:
             name: Screens.AddNew
             manager: 'sm'
-            on_pre_enter:
-                root.currentBut.background_color = app.buttYellow
-                root.currentBut = EnterNewBut
-                root.currentBut.background_color = app.blue
         ViewSpecific:
             name: Screens.ViewSpecific
             manager: 'sm'
@@ -119,10 +89,6 @@
         ImportRecipe:
             name: Screens.Import
             manager: 'sm'
-            on_pre_enter:
-                root.currentBut.background_color = app.buttYellow
-                root.currentBut = ImportBut
-                root.currentBut.background_color = app.blue
             on_leave:
                 self.ids.entered_url.text = ""
 
@@ -143,7 +109,7 @@
             height: dp(45)
             size_hint: (1.0, None)
             ImageButt:
-                on_press:
+                on_release:
                     app.root.ids.sm.current = Screens.ViewRecipes
                 Image:
                     pos: self.parent.pos
@@ -151,7 +117,7 @@
                     source: 'graphics/back_arrow.png'
             BoxLayout:
             ImageButt:
-                on_press:
+                on_release:
                     app.root.ids.sm.get_screen(Screens.AddNew).editRecipe(root.details, root.theButton)
                     app.root.ids.sm.current = Screens.AddNew
                 Image:
@@ -159,7 +125,7 @@
                     size: self.parent.size
                     source: 'graphics/edit.png'
             ImageButt:
-                on_press: root.confirm()
+                on_release: root.confirm()
                 Image:
                     pos: self.parent.pos
                     size: self.parent.size
@@ -316,6 +282,11 @@
                 hint_text: "URL"
                 write_tab: False
                 id: url
+            MDRaisedButton:
+                id: ImportBut
+                text: 'Import Recipe'
+                on_release:
+                    app.root.ids.sm.current = Screens.Import
         BoxLayout:
             size_hint: (0.7, 0.15)
             GrapTxtIn:
@@ -356,14 +327,23 @@
                     max_height: "200dp"
                     multiline: True
                     id: instruc
-        YellowButt:
-            size_hint: (0.2, 0.2)
-            id: submitRecipe
-            text: "Submit"
+        BoxLayout:
+            size_hint: (0.3, 0.2)
             pos_hint: {'right': 1.0}
-            on_press:
-                root.addRecipe()
-                app.root.ids.sm.current = Screens.ViewRecipes
+            MDRaisedButton:
+                id: submitRecipe
+                size_hint: (1.0, 1.0)
+                text: "SUBMIT"    
+                on_release:
+                    root.addRecipe()
+                    app.root.ids.sm.current = Screens.ViewRecipes
+            MDFlatButton:
+                id: cancelNewRecipe
+                size_hint: (1.0, 1.0)
+                text: "CANCEL"
+                on_release:
+                    if root.butt: app.root.ids.sm.current = Screens.ViewSpecific
+                    else: app.root.ids.sm.current = Screens.ViewRecipes 
 
 <ConfirmPopup>:
     cols:1
@@ -376,11 +356,11 @@
 		YellowButt:
             id: yes
 			text: 'Yes'
-            on_press: root.yes = True
+            on_release: root.yes = True
 		YellowButt:
             id: no
 			text: 'No'
-            on_press: root.yes = False
+            on_release: root.yes = False
 
 <GenericPopup>:
     cols:1
@@ -407,13 +387,22 @@
         GrapTxtIn:
             hint_text: "Enter URL to Import"
             id: entered_url
-        YellowButt:
-            text: 'Submit'
-            id: urlSubmit
-            size_hint: (.2, .2)
+        BoxLayout:
+            size_hint: (0.3, 0.05)
             pos_hint: {'right': 1.0}
-            on_press:
-                root.parse(entered_url.text)
+            MDRaisedButton:
+                text: 'SUBMIT'
+                id: urlSubmit
+                size_hint: (1.0, 1.0)
+                on_release:
+                    root.parse(entered_url.text)
+            MDFlatButton:
+                id: urlcancel
+                size_hint: (1.0, 1.0)
+                text: "CANCEL"
+                on_release:
+                    app.root.ids.sm.current = Screens.AddNew
+        
 
 <RecipeButton>:
     height: dp(100)
@@ -453,40 +442,66 @@
     GridLayout:
         cols: 1
         id: mainGrid
-        BoxLayout:
+        GridLayout:
+            cols: 1
             id: topLayout
             size_hint_y: None
-            height: dp(30)
-            GenLabel:
-                text: 'Sort by:'
-                size_hint_x: None
-                text_size: self.size
-                width: dp(100)
-                halign: 'right'
-                valign: 'middle'
-            MDsortSpinner:
-                id: sortSpin
-                width: dp(100)
-                size_hint_x: None
-                text: "Oldest"
-                on_release:
-                    self.menu.open()
-                #on_text:
-                    #root.sortButtons(self.current_item)
-
-            Widget:
-            GrapTxtIn:
-                id: searchTxt
-                size_hint_x: None
-                hint_text: "Search"
-                width: dp(250)
-                multiline: False
-                text_validate_unfocus: False
-                on_text_validate:
-                    if searchTxt.text: root.search(searchTxt.text)
-                on_text:
-                    if not self.text: root.restoreButtons()
-                    else: root.search(searchTxt.text)
+            height: dp(150)
+            padding: [dp(70), dp(10)]
+            BoxLayout:
+                MDLabel:
+                    text: "My Recipes"
+                    size_hint_x: None
+                    bold: True
+                    width: dp(250)
+                    halign: "center"
+                    font_size: "20sp"
+                AnchorLayout:
+                    anchor_x: "right"
+                    anchor_y: "bottom"
+                    padding: [dp(0), dp(20)]
+                    MDFillRoundFlatIconButton:
+                        id: EnterNewBut
+                        icon: "plus"
+                        text: "Add Recipe"
+                        size_hint: None, None
+                        width: dp(100)
+                        height: dp(25)
+                        on_release:
+                            app.root.ids.sm.current = Screens.AddNew
+            BoxLayout:
+                size_hint_y: None
+                height: dp(30)
+                MDIcon:
+                    icon: "magnify"
+                    width: dp(48)
+                    size_hint_x: None
+                    pos_hint: {"center_x": .5, "center_y": .3}
+                GrapTxtIn:
+                    id: searchTxt
+                    multiline: False
+                    text_validate_unfocus: False
+                    on_text_validate:
+                        if searchTxt.text: root.search(searchTxt.text)
+                    on_text:
+                        if not self.text: root.restoreButtons()
+                        else: root.search(searchTxt.text)
+                GenLabel:
+                    text: 'Sort by:'
+                    size_hint_x: None
+                    text_size: self.size
+                    width: dp(100)
+                    halign: 'right'
+                    valign: 'middle'
+                MDsortSpinner:
+                    id: sortSpin
+                    width: dp(100)
+                    size_hint_x: None
+                    text: "Oldest"
+                    on_release:
+                        self.menu.open()
+                    #on_text:
+                        #root.sortButtons(self.current_item)
         GenScrollView:
             id: ScrollMain
             height: root.height - dp(30)

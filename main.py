@@ -65,6 +65,9 @@ class AddNewRecipe(Screen):
         app = App.get_running_app()
         viewRec = app.root.ids.sm.get_screen(Screens.ViewRecipes)
 
+        if not self.ids.name.text:
+            return
+
         if self.butt:  # if editing a recipe
             viewRec.deleteRecipe(self.butt)
             self.butt = None
@@ -74,7 +77,7 @@ class AddNewRecipe(Screen):
             self.uuid = ""
         else:
             uuid = uuid4().hex
-
+        
         self.details["uuid"] = uuid
         self.details[Schema.name] = self.ids.name.text
         self.details[Schema.servings] = self.ids.servings.text
@@ -532,7 +535,7 @@ class RootWidget(BoxLayout):
 
     def __init__(self, **kwargs):
         super(RootWidget, self).__init__(**kwargs)
-        self.currentBut = self.ids.ViewRecBut
+        #self.currentBut = self.ids.ViewRecBut
 
     def on_touch_down(self, touch):
         if touch.button in ("right", "middle", "mouse4", "mouse5"):
