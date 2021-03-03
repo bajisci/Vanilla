@@ -83,7 +83,6 @@
             name: Screens.ViewSpecific
             manager: 'sm'
             on_leave:
-                self.ids.labelIngred.clear_widgets()
                 self.unit = MeasSys.default
                 self.ids.scale.text = ""
         ImportRecipe:
@@ -252,9 +251,8 @@
                             background_active: ""
                             background_normal: ""
                             readonly: True
-                            text_size: self.width, None
-                            #size_hint_y: None
-                            #height: labelInstruc.texture_size[1]
+                            size_hint_y: None
+                            height: self.minimum_height
                             halign: 'left'
                             valign: 'top'
 
@@ -350,35 +348,9 @@
                     if root.butt: app.root.ids.sm.current = Screens.ViewSpecific
                     else: app.root.ids.sm.current = Screens.ViewRecipes 
 
-<ConfirmPopup>:
-    cols:1
-	Label:
-		text: root.text
-	GridLayout:
-		cols: 2
-		size_hint_y: None
-		height: '44sp'
-		YellowButt:
-            id: yes
-			text: 'Yes'
-            on_release: root.yes = True
-		YellowButt:
-            id: no
-			text: 'No'
-            on_release: root.yes = False
 
-<GenericPopup>:
-    cols:1
-	Label:
-		text: root.text
-    AnchorLayout:
-        anchor_x: 'center'
-        anchor_y: 'top'
-        YellowButt:
-            id: ok
-            text: 'Ok'
-            size_hint: None, None
-            size: dp(100), dp(44)
+
+
 
 <ImportRecipe>:
     BoxLayout:

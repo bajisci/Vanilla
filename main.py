@@ -223,7 +223,7 @@ class ViewRecipes(Screen):
         print(f"time took is {time.time() - start}")
 
     def deleteRecipe(self, butt):
-        store = DictStore("recipes.pickle")
+        store = DictStore(SAVEFILE)
 
         if store.exists(butt.details["uuid"]):
             store.delete(butt.details["uuid"])
@@ -492,6 +492,8 @@ class ViewSpecific(Screen):
         self.ids.labelCook.text = info[Schema.cook]
         self.ids.labelTotal.text = info[Schema.total]
 
+        self.ids.labelIngred.clear_widgets()
+
         for ingred in info[Schema.ingred]:
             new = Ingredient(self.unit, self.servings, ingred)
             self.ids.labelIngred.add_widget(new)
@@ -523,15 +525,6 @@ class ViewSpecific(Screen):
         self.dialog.dismiss()
         app.root.ids.sm.get_screen(Screens.ViewRecipes).deleteRecipe(self.theButton)
         app.root.ids.sm.current = Screens.ViewRecipes
-
-
-class ConfirmPopup(GridLayout):
-    text = StringProperty()
-    yes = False
-
-
-class GenericPopup(GridLayout):
-    text = StringProperty()
 
 
 class RootWidget(BoxLayout):
