@@ -245,11 +245,16 @@
                         anchor_y: 'top'
                         size_hint_y: None
                         height: max(labelIngred.height, labelInstruc.height)
-                        GenLabel:
+                        TextInput:
                             id: labelInstruc
+                            cursor_blink: False
+                            cursor_color: (0,0,0,0)
+                            background_active: ""
+                            background_normal: ""
+                            readonly: True
                             text_size: self.width, None
-                            size_hint_y: None
-                            height: labelInstruc.texture_size[1]
+                            #size_hint_y: None
+                            #height: labelInstruc.texture_size[1]
                             halign: 'left'
                             valign: 'top'
 

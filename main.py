@@ -25,6 +25,8 @@ from kivy.properties import DictProperty
 from kivy.utils import get_color_from_hex
 from kivymd.uix.menu import MDDropdownMenu
 from kivymd.uix.dropdownitem import MDDropDownItem
+from kivymd.uix.button import MDFlatButton, MDRaisedButton
+from kivymd.uix.dialog import MDDialog
 from kivymd.app import MDApp
 from validators import url as validate_url
 from quantulum3.parser import parse as unitParse
@@ -270,6 +272,7 @@ class ViewRecipes(Screen):
                 if (
                     button.details[Schema.name].lower().find(word) == -1
                     and " ".join(button.details[Schema.ingred]).lower().find(word) == -1
+                    and button.details[Schema.url].lower().find(word) == -1
                 ):
                     allWordsFound = False
                     break
@@ -370,6 +373,7 @@ class ViewSpecific(Screen):
     servings = NumericProperty()
     unit = StringProperty(MeasSys.default)
     scale = NumericProperty(0)
+    dialog = None
 
     def on_unit(self, instance, value):
         app = App.get_running_app()
@@ -502,23 +506,23 @@ class ViewSpecific(Screen):
         app.root.ids.sm.current = Screens.ViewSpecific
 
     def confirm(self):
-        content = ConfirmPopup(text="Are you sure you want to delete this recipe?")
-        popup = ModalView(
-            size_hint=(None, None),
-            size=(dp(400), dp(150)),
-            auto_dismiss=False,
-        )
-        popup.add_widget(content)
-        content.ids.yes.bind(on_release=popup.dismiss)
-        content.ids.no.bind(on_release=popup.dismiss)
-        popup.bind(on_dismiss=partial(self.check, content))
-        popup.open()
+        cancel = MDFlatButton(text="CANCEL")
+        delete = MDRaisedButton(text="DELETE")
+        if not self.dialog:
+            self.dialog = MDDialog(
+                title="Delete Recipe?",
+                buttons=[cancel, delete]
+            )
 
-    def check(self, widg, *args):
+        cancel.bind(on_release=self.dialog.dismiss)
+        delete.bind(on_release=self.delete)
+        self.dialog.open()
+
+    def delete(self, *args):
         app = App.get_running_app()
-        if widg.yes:
-            app.root.ids.sm.get_screen(Screens.ViewRecipes).deleteRecipe(self.theButton)
-            app.root.ids.sm.current = Screens.ViewRecipes
+        self.dialog.dismiss()
+        app.root.ids.sm.get_screen(Screens.ViewRecipes).deleteRecipe(self.theButton)
+        app.root.ids.sm.current = Screens.ViewRecipes
 
 
 class ConfirmPopup(GridLayout):
